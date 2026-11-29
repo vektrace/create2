@@ -3,6 +3,7 @@ mod common;
 mod dock;
 mod drive;
 mod error;
+mod led;
 mod mode;
 mod motor;
 mod schedule;

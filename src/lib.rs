@@ -4,6 +4,7 @@ mod clean;
 mod dock;
 mod drive;
 mod error;
+mod led;
 mod mode;
 mod motor;
 mod opcode;
