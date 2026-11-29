@@ -17,7 +17,7 @@ impl<T: Write + Read> Create<T> {
     ///
     /// Available in all modes.
     ///
-    /// Changes mode to [`Off`](OperatingMode::Off). You will have to call [`start()`](Self::start()) again.
+    /// Changes mode to [`Off`](OperatingMode::Off). You will have to call [`start`](Self::start()) again.
     pub fn reset(&mut self) -> Result<()> {
         self.send(&[Opcode::Reset as u8])
     }
