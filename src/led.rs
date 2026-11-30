@@ -1,4 +1,4 @@
-use crate::{Create, Opcode, Result};
+use crate::{Create, Day, Opcode, Result};
 use std::io::{Read, Write};
 
 impl<T: Write + Read> Create<T> {
@@ -24,5 +24,29 @@ impl<T: Write + Read> Create<T> {
             ((check_robot as u8) << 3) | ((dock as u8) << 2) | ((spot as u8) << 1) | (debris as u8);
 
         self.send(&[Opcode::LEDs as u8, led_bits, power_color, power_intensity])
+    }
+
+    /// Controls the state of the scheduling LEDs of the robot.
+    ///
+    /// Available in modes: [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// All use red LEDs.
+    pub fn scheduling_leds(
+        &mut self,
+        weekday_led: &[Day],
+        schedule: bool,
+        clock: bool,
+        am: bool,
+        pm: bool,
+        colon: bool,
+    ) -> Result<()> {
+        let weekday_bits = weekday_led.iter().map(|d| d.bit()).sum();
+        let scheduling_bits = ((schedule as u8) << 4)
+            | ((clock as u8) << 3)
+            | ((am as u8) << 2)
+            | ((pm as u8) << 1)
+            | (colon as u8);
+
+        self.send(&[Opcode::SchedulingLEDs as u8, weekday_bits, scheduling_bits])
     }
 }
