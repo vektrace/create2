@@ -144,6 +144,7 @@ pub struct WeeklyTime {
     pub time: Time,
 }
 
+/// A day of the week
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u8)]
 pub enum Day {
