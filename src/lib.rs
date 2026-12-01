@@ -1,5 +1,6 @@
 #![doc = include_str!("../README.md")]
 
+mod button;
 mod clean;
 mod dock;
 mod drive;
@@ -11,6 +12,7 @@ mod opcode;
 mod schedule;
 mod serial;
 
+pub use button::Button;
 pub use drive::Radius;
 pub use error::{Error, Result};
 pub use led::SevenSegmentDisplay;

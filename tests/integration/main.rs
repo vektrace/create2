@@ -1,3 +1,4 @@
+mod button;
 mod clean;
 mod common;
 mod dock;
