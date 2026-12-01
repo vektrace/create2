@@ -13,6 +13,7 @@ mod serial;
 
 pub use drive::Radius;
 pub use error::{Error, Result};
+pub use led::SevenSegmentDisplay;
 pub use mode::OperatingMode;
 pub use motor::{MainBrushDirection, SideBrushDirection};
 pub use opcode::Opcode;

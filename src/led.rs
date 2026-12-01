@@ -49,4 +49,102 @@ impl<T: Write + Read> Create<T> {
 
         self.send(&[Opcode::SchedulingLEDs as u8, weekday_bits, scheduling_bits])
     }
+
+    /// Controls the four 7 segment
+    /// displays on the robot.
+    ///
+    /// Available in modes: [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// All use red LEDs.
+    /// Digits are ordered from left to right.
+    pub fn digit_leds_raw(&mut self, leds: &[SevenSegmentDisplay; 4]) -> Result<()> {
+        let mut buf = [0u8; 5];
+        buf[0] = Opcode::DigitLEDsRaw as u8;
+
+        for (index, digit) in leds.iter().enumerate() {
+            buf[index + 1] = digit.bit();
+        }
+
+        self.send(&buf)
+    }
+}
+
+/// One digit on a seven segment display
+#[derive(Debug, Clone, Copy)]
+pub struct SevenSegmentDisplay {
+    pub top: bool,
+    pub top_left: bool,
+    pub top_right: bool,
+    pub middle: bool,
+    pub bottom_left: bool,
+    pub bottom_right: bool,
+    pub bottom: bool,
+}
+
+impl SevenSegmentDisplay {
+    /// Construct a new [`SevenSegmentDisplay`] value.
+    pub const fn new(
+        top: bool,
+        top_left: bool,
+        top_right: bool,
+        middle: bool,
+        bottom_left: bool,
+        bottom_right: bool,
+        bottom: bool,
+    ) -> Self {
+        Self {
+            top,
+            top_left,
+            top_right,
+            middle,
+            bottom_left,
+            bottom_right,
+            bottom,
+        }
+    }
+
+    /// Convert a digit into its representation on a seven segment display.
+    ///
+    /// Returns [`None`] if the number has more than one digit.
+    pub const fn from_digit(digit: u8) -> Option<Self> {
+        match digit {
+            0 => Some(Self::new(true, true, true, false, true, true, false)),
+            1 => Some(Self::new(false, false, true, false, false, true, false)),
+            2 => Some(Self::new(true, false, true, true, true, false, true)),
+            3 => Some(Self::new(true, false, true, true, false, true, true)),
+            4 => Some(Self::new(false, true, true, true, false, true, false)),
+            5 => Some(Self::new(true, true, false, true, false, true, true)),
+            6 => Some(Self::new(true, true, false, true, true, true, true)),
+            7 => Some(Self::new(true, false, true, false, false, true, false)),
+            8 => Some(Self::new(true, true, true, true, true, true, true)),
+            9 => Some(Self::new(true, true, true, true, false, true, true)),
+            _ => None,
+        }
+    }
+
+    /// Construct a new empty [`SevenSegmentDisplay`] value.
+    pub const fn blank() -> Self {
+        Self::new(false, false, false, false, false, false, false)
+    }
+
+    pub(crate) const fn bit(self) -> u8 {
+        ((self.middle as u8) << 6)
+            | ((self.top_left as u8) << 5)
+            | ((self.bottom_left as u8) << 4)
+            | ((self.bottom as u8) << 3)
+            | ((self.bottom_right as u8) << 2)
+            | ((self.top_right as u8) << 1)
+            | (self.top as u8)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_digit() {
+        assert!(SevenSegmentDisplay::from_digit(4).is_some());
+        assert!(SevenSegmentDisplay::from_digit(15).is_none());
+    }
 }
