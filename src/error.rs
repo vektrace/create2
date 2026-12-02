@@ -20,4 +20,7 @@ pub enum Error {
     /// The character is not in the range of U+0020 (Space) to U+007E (~).
     #[error("char is not in the valid range of U+0020 to U+007E")]
     CharOutOfRange,
+    /// The song passed into [`Create::song`](crate::Create::song) is longer than 16 notes.
+    #[error("song is longer than 16 notes")]
+    SongTooLong,
 }

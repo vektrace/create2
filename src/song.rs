@@ -1,0 +1,182 @@
+use crate::{Create, Error, Opcode, Result};
+use std::io::{Read, Write};
+
+impl<T: Write + Read> Create<T> {
+    /// Specifies a song on the robot that can be played at a later time.
+    ///
+    /// Each song can contain up to sixteen notes.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// If this command gets sent with a song bank which already contains a song, the old song will be overwritten.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if more than sixteen notes have been passed in.
+    pub fn song(&mut self, bank: SongBank, notes: &[Note]) -> Result<()> {
+        if notes.len() > 16 {
+            return Err(Error::SongTooLong);
+        }
+
+        let mut buf = vec![Opcode::Song as u8, bank as u8, notes.len() as u8];
+
+        buf.extend(notes.iter().flat_map(|note| [note.number, note.duration.0]));
+
+        self.send(&buf)
+    }
+
+    /// Selects a song to play from the songs added to the robot via the [Song](Self::song) command.
+    ///
+    /// At least one song must be added to the robot in order for this command to work.
+    ///
+    /// Available in modes: [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    pub fn play(&mut self, bank: SongBank) -> Result<()> {
+        self.send(&[Opcode::Play as u8, bank as u8])
+    }
+}
+
+/// A supported musical note
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Note {
+    number: u8,
+    name: NoteName,
+    frequency: f32,
+    duration: Duration,
+}
+
+impl Note {
+    /// Creates a new [`Note`] from the MIDI number and the duration it should be played for.
+    ///
+    /// Returns [`None`] if the note is outside of the valid range of 31-107.
+    pub fn new(midi_number: u8, duration: Duration) -> Option<Self> {
+        const NAMES: [NoteName; 12] = [
+            NoteName::C,
+            NoteName::CSharp,
+            NoteName::D,
+            NoteName::DSharp,
+            NoteName::E,
+            NoteName::F,
+            NoteName::FSharp,
+            NoteName::G,
+            NoteName::GSharp,
+            NoteName::A,
+            NoteName::ASharp,
+            NoteName::B,
+        ];
+
+        if (31..=107).contains(&midi_number) {
+            Some(Self {
+                number: midi_number,
+                name: NAMES[midi_number as usize % 12],
+                frequency: {
+                    let frequency = 440.0 * 2.0_f64.powf((midi_number as f64 - 69.0) / 12.0);
+                    ((frequency * 100.0).round() / 100.0) as f32
+                },
+                duration,
+            })
+        } else {
+            None
+        }
+    }
+
+    /// Creates a new rest [`Note`] (silent).
+    pub fn rest(duration: Duration) -> Self {
+        Self {
+            number: 0,
+            name: NoteName::Rest,
+            frequency: 0.0,
+            duration,
+        }
+    }
+
+    /// The midi number of this note.
+    pub fn number(&self) -> u8 {
+        self.number
+    }
+
+    /// The name/pitch of this note.
+    pub fn name(&self) -> NoteName {
+        self.name
+    }
+
+    /// The frequency of this note.
+    pub fn frequency(&self) -> f32 {
+        self.frequency
+    }
+
+    /// Get how long this note should be played for.
+    pub fn duration(&self) -> Duration {
+        self.duration
+    }
+}
+
+/// A musical note's duration in units of 1/64th of a second
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Duration(u8);
+
+impl Duration {
+    /// Construct a new [`Duration`] from ticks.
+    pub fn from_ticks(ticks: u8) -> Self {
+        Self(ticks)
+    }
+
+    /// Get the amount of ticks this note lasts.
+    pub fn ticks(&self) -> u8 {
+        self.0
+    }
+
+    /// Convert from ticks into a second.
+    pub fn as_seconds(&self) -> f64 {
+        self.0 as f64 / 64.0
+    }
+}
+
+/// The pitch of a musical note (C through B) including sharp variants and a rest note (silent)
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NoteName {
+    C,
+    CSharp,
+    D,
+    DSharp,
+    E,
+    F,
+    FSharp,
+    G,
+    GSharp,
+    A,
+    ASharp,
+    B,
+    /// A silent note
+    Rest,
+}
+
+/// A song in the robot's song bank
+#[derive(Debug, Clone, Copy)]
+#[repr(u8)]
+pub enum SongBank {
+    Song1 = 0,
+    Song2 = 1,
+    Song3 = 2,
+    Song4 = 3,
+    Song5 = 4,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_notes() {
+        assert!(Note::new(31, Duration::from_ticks(1)).is_some());
+        assert!(Note::new(30, Duration::from_ticks(1)).is_none());
+        assert!(Note::new(108, Duration::from_ticks(1)).is_none());
+    }
+
+    #[test]
+    fn valid_note() {
+        let note = Note::new(62, Duration::from_ticks(1)).unwrap();
+        assert_eq!(note.frequency, 293.66);
+        assert_eq!(note.name, NoteName::D);
+    }
+}

@@ -9,3 +9,4 @@ mod mode;
 mod motor;
 mod schedule;
 mod serial;
+mod song;

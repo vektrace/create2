@@ -11,6 +11,7 @@ mod motor;
 mod opcode;
 mod schedule;
 mod serial;
+mod song;
 
 pub use button::Button;
 pub use drive::Radius;
@@ -21,6 +22,7 @@ pub use motor::{MainBrushDirection, SideBrushDirection};
 pub use opcode::Opcode;
 pub use schedule::{Day, Schedule, ScheduleIter, Time, WeeklyTime};
 pub use serial::BaudRate;
+pub use song::{Duration, Note, NoteName, SongBank};
 use std::io::{Read, Write};
 
 /// iRobot Create 2 interface
