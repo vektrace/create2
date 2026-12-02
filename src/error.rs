@@ -8,9 +8,6 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub enum Error {
     #[error("io error: {0}")]
     Io(#[from] io::Error),
-    /// The hour or minute parameter passed into [`Time::new`](crate::Time::new()) is invalid.
-    #[error("invalid time")]
-    InvalidTime,
     /// The velocity is not in the range of -500 - 500 mm/s.
     #[error("invalid velocity")]
     InvalidVelocity,
@@ -20,7 +17,7 @@ pub enum Error {
     /// PWM is not in the range of -255 - 255.
     #[error("invalid pwm")]
     InvalidPWM,
-    /// The character is not in the range of U+0020 (Space) to U+007E (~)
+    /// The character is not in the range of U+0020 (Space) to U+007E (~).
     #[error("char is not in the valid range of U+0020 to U+007E")]
     CharOutOfRange,
 }

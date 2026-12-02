@@ -1,4 +1,4 @@
-use crate::{Create, Error, Opcode, Result};
+use crate::{Create, Opcode, Result};
 use std::io::{Read, Write};
 
 impl<T: Write + Read> Create<T> {
@@ -190,14 +190,12 @@ pub struct Time {
 impl Time {
     /// Construct a new [`Time`] value.
     ///
-    /// # Errors
-    ///
-    /// Returns an [`InvalidTime`](Error::InvalidTime) error if the time is invalid.
-    pub const fn new(hour: u8, minute: u8) -> Result<Self> {
+    /// Returns [`None`] if the time is invalid.
+    pub const fn new(hour: u8, minute: u8) -> Option<Self> {
         if hour > 23 || minute > 59 {
-            Err(Error::InvalidTime)
+            None
         } else {
-            Ok(Self { hour, minute })
+            Some(Self { hour, minute })
         }
     }
 
@@ -268,9 +266,9 @@ mod tests {
 
     #[test]
     fn invalid_times() {
-        assert!(Time::new(23, 59).is_ok());
-        assert!(Time::new(24, 0).is_err());
-        assert!(Time::new(0, 60).is_err());
+        assert!(Time::new(23, 59).is_some());
+        assert!(Time::new(24, 0).is_none());
+        assert!(Time::new(0, 60).is_none());
     }
 
     #[test]
