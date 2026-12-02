@@ -20,4 +20,7 @@ pub enum Error {
     /// PWM is not in the range of -255 - 255.
     #[error("invalid pwm")]
     InvalidPWM,
+    /// The character is not in the range of U+0020 (Space) to U+007E (~)
+    #[error("char is not in the valid range of U+0020 to U+007E")]
+    CharOutOfRange,
 }

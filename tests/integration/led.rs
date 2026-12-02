@@ -47,3 +47,15 @@ fn digit_leds_raw() {
         &[Opcode::DigitLEDsRaw as u8, 0, 109, 121, 0]
     )
 }
+
+#[test]
+fn digit_leds_ascii() {
+    let mut create = Create::new(MockPort::default());
+
+    create.digit_leds_ascii(&['A', 'B', 'C', 'D']).unwrap();
+
+    assert_eq!(
+        create.port().to_robot,
+        &[Opcode::DigitLEDsASCII as u8, 65, 66, 67, 68]
+    );
+}

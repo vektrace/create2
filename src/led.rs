@@ -1,4 +1,4 @@
-use crate::{Create, Day, Opcode, Result};
+use crate::{Create, Day, Error, Opcode, Result};
 use std::io::{Read, Write};
 
 impl<T: Write + Read> Create<T> {
@@ -63,6 +63,37 @@ impl<T: Write + Read> Create<T> {
 
         for (index, digit) in leds.iter().enumerate() {
             buf[index + 1] = digit.bit();
+        }
+
+        self.send(&buf)
+    }
+
+    /// Controls the four 7 segment displays on the robot using ASCII characters.
+    ///
+    /// Because a 7 segment display is not sufficient to display alphabetic characters properly, all
+    /// characters are an approximation and not all ASCII codes are implemented.
+    ///
+    /// Available in modes: [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// All use red LEDs.
+    /// Digits are ordered from left to right.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if any of the characters are not in the range of U+0020 (Space) to U+007E (~).
+    // TODO: Once [`ascii::Char`](https://github.com/rust-lang/rust/issues/110998) lands, use that instead
+    pub fn digit_leds_ascii(&mut self, leds: &[char; 4]) -> Result<()> {
+        for c in leds {
+            if (*c as u32) < 0x20 || (*c as u32) > 0x7E {
+                return Err(Error::CharOutOfRange);
+            }
+        }
+
+        let mut buf = [0u8; 5];
+        buf[0] = Opcode::DigitLEDsASCII as u8;
+
+        for (index, c) in leds.iter().enumerate() {
+            buf[index + 1] = *c as u8;
         }
 
         self.send(&buf)
