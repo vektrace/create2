@@ -50,8 +50,7 @@ impl<T: Write + Read> Create<T> {
         self.send(&[Opcode::SchedulingLEDs as u8, weekday_bits, scheduling_bits])
     }
 
-    /// Controls the four 7 segment
-    /// displays on the robot.
+    /// Controls the four 7 segment displays on the robot.
     ///
     /// Available in modes: [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     ///
