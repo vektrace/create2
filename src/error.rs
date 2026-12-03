@@ -1,4 +1,4 @@
-use std::io;
+use std::{io, time::Duration};
 use thiserror::Error;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -23,4 +23,13 @@ pub enum Error {
     /// The song passed into [`Create::song`](crate::Create::song) is longer than 16 notes.
     #[error("song is longer than 16 notes")]
     SongTooLong,
+    /// Sensor values were requested too fast, a delay of at least 15 ms between sensor requests is
+    /// required.
+    #[error(
+        "sensor values have been requested too fast, please wait {} ms before retrying", remaining.as_millis()
+    )]
+    SensorRateLimit { remaining: Duration },
+    /// The data read from the sensor cannot be decoded.
+    #[error("failed to decode sensor data")]
+    InvalidSensorData,
 }

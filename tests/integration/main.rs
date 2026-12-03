@@ -8,5 +8,6 @@ mod led;
 mod mode;
 mod motor;
 mod schedule;
+mod sensor;
 mod serial;
 mod song;

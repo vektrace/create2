@@ -10,6 +10,7 @@ mod mode;
 mod motor;
 mod opcode;
 mod schedule;
+pub mod sensor;
 mod serial;
 mod song;
 
@@ -23,7 +24,10 @@ pub use opcode::Opcode;
 pub use schedule::{Day, Schedule, ScheduleIter, Time, WeeklyTime};
 pub use serial::BaudRate;
 pub use song::{Duration, Note, NoteName, SongBank};
-use std::io::{Read, Write};
+use std::{
+    io::{Read, Write},
+    time,
+};
 
 /// iRobot Create 2 interface
 ///
@@ -32,12 +36,16 @@ use std::io::{Read, Write};
 /// which operating modes are supported by each command.
 pub struct Create<T: Write + Read> {
     port: T,
+    last_sensor_request: Option<time::Instant>,
 }
 
 impl<T: Write + Read> Create<T> {
     /// Wraps a port as a Create 2 interface.
     pub fn new(port: T) -> Self {
-        Self { port }
+        Self {
+            port,
+            last_sensor_request: None,
+        }
     }
 
     /// Returns a reference to the port commands are sent through.
@@ -52,6 +60,10 @@ impl<T: Write + Read> Create<T> {
 
     fn send(&mut self, data: &[u8]) -> Result<()> {
         Ok(self.port.write_all(data).and_then(|_| self.port.flush())?)
+    }
+
+    fn read(&mut self, buf: &mut [u8]) -> Result<()> {
+        Ok(self.port.read_exact(buf)?)
     }
 }
 

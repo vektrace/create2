@@ -1,0 +1,30 @@
+use super::{Error, SensorPacket, SensorResponse};
+use crate::Result;
+
+#[derive(Debug, Clone)]
+pub struct BumpsAndWheelDropsData {
+    pub wheel_drop_left: bool,
+    pub wheel_drop_right: bool,
+    pub bump_left: bool,
+    pub bump_right: bool,
+}
+
+impl SensorResponse for BumpsAndWheelDropsData {
+    const PACKET: SensorPacket = SensorPacket::BumpsAndWheelDrops;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        let byte = data[0];
+
+        Ok(BumpsAndWheelDropsData {
+            wheel_drop_left: (byte & (1 << 3)) != 0,
+            wheel_drop_right: (byte & (1 << 2)) != 0,
+            bump_left: (byte & (1 << 1)) != 0,
+            bump_right: (byte & 1) != 0,
+        })
+    }
+}
