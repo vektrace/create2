@@ -1,7 +1,7 @@
 use super::{Error, SensorPacket, SensorResponse};
 use crate::Result;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BumpsAndWheelDropsData {
     pub wheel_drop_left: bool,
     pub wheel_drop_right: bool,
@@ -26,5 +26,23 @@ impl SensorResponse for BumpsAndWheelDropsData {
             bump_left: (byte & (1 << 1)) != 0,
             bump_right: (byte & 1) != 0,
         })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VirtualWallData(pub bool);
+
+impl SensorResponse for VirtualWallData {
+    const PACKET: SensorPacket = SensorPacket::VirtualWall;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        let byte = data[0];
+
+        Ok(VirtualWallData((byte & 1) != 0))
     }
 }
