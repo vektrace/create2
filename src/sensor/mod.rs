@@ -81,6 +81,17 @@ impl<T: Write + Read> Create<T> {
 
         Ok(results)
     }
+
+    /// Stops or restarts the stream without clearing the list of requested packets.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// If pause is true, the stream gets stopped without clearing the list of requested packets. If
+    /// pause is false, the stream starts using the list of packets last requested.
+    pub fn pause_stream(&mut self, pause: bool) -> Result<()> {
+        self.send(&[Opcode::PauseResumeStream as u8, !pause as u8])
+    }
 }
 
 /// iRobot Create 2 Sensor Packages according to the [Create 2 Open Interface Spec](https://cdn-shop.adafruit.com/datasheets/create_2_Open_Interface_Spec.pdf)

@@ -71,3 +71,15 @@ fn get_sensors() {
     );
     assert_eq!(*virtual_wall_data, VirtualWallData(true))
 }
+
+#[test]
+fn pause_stream() {
+    let mut create = Create::new(MockPort::default());
+
+    create.pause_stream(true).unwrap();
+
+    assert_eq!(
+        create.port().to_robot,
+        &[Opcode::PauseResumeStream as u8, 0]
+    );
+}
