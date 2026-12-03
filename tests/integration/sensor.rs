@@ -16,7 +16,8 @@ fn sensor_timeout() {
 }
 
 #[test]
-fn get_sensor_bumps_and_wheel_drops() {
+fn get_sensor() {
+    // TODO: request all sensor readings (Full group)
     let mut create = Create::new(MockPort {
         from_robot: vec![10],
         ..Default::default()
@@ -31,8 +32,14 @@ fn get_sensor_bumps_and_wheel_drops() {
             SensorPacket::BumpsAndWheelDrops as u8
         ]
     );
-    assert!(sensor_data.wheel_drop_left);
-    assert!(!sensor_data.wheel_drop_right);
-    assert!(sensor_data.bump_left);
-    assert!(!sensor_data.bump_right);
+    assert_eq!(
+        sensor_data,
+        BumpsAndWheelDropsData {
+            wheel_drop_left: true,
+            wheel_drop_right: false,
+            bump_left: true,
+            bump_right: false
+        }
+    );
+}
 }
