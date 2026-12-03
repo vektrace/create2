@@ -42,4 +42,32 @@ fn get_sensor() {
         }
     );
 }
+
+#[test]
+fn get_sensors() {
+    let mut create = Create::new(MockPort {
+        from_robot: vec![10, 1],
+        ..Default::default()
+    });
+
+    let bumper_request = SensorRequest::of::<BumpsAndWheelDropsData>();
+    let virtual_wall_request = SensorRequest::of::<VirtualWallData>();
+    let data = create
+        .get_sensors(&[bumper_request, virtual_wall_request])
+        .unwrap();
+
+    let bumper_data = data[0].downcast_ref::<BumpsAndWheelDropsData>().unwrap();
+    let virtual_wall_data = data[1].downcast_ref::<VirtualWallData>().unwrap();
+
+    assert_eq!(create.port().to_robot, &[Opcode::QueryList as u8, 2, 7, 13]);
+    assert_eq!(
+        *bumper_data,
+        BumpsAndWheelDropsData {
+            wheel_drop_left: true,
+            wheel_drop_right: false,
+            bump_left: true,
+            bump_right: false
+        }
+    );
+    assert_eq!(*virtual_wall_data, VirtualWallData(true))
 }

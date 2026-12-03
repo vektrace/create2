@@ -34,6 +34,53 @@ impl<T: Write + Read> Create<T> {
 
         U::decode(&response)
     }
+
+    /// Requests the OI to send a list of sensor data.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    pub fn get_sensors(
+        &mut self,
+        sensors: &[SensorRequest],
+    ) -> Result<Vec<Box<dyn std::any::Any>>> {
+        if let Some(last) = self.last_sensor_request {
+            let elapsed = last.elapsed();
+
+            if elapsed < SENSOR_INTERVAL {
+                return Err(Error::SensorRateLimit {
+                    remaining: SENSOR_INTERVAL - elapsed,
+                });
+            }
+        }
+
+        let mut request = vec![Opcode::QueryList as u8, sensors.len() as u8];
+
+        for sensor in sensors {
+            request.push(sensor.packet as u8);
+        }
+
+        self.send(&request)?;
+
+        self.last_sensor_request = Some(time::Instant::now());
+
+        let total_bytes: usize = sensors.iter().map(|s| s.data_bytes).sum();
+
+        let mut response = vec![0; total_bytes];
+        self.read(&mut response)?;
+
+        let mut results = Vec::with_capacity(sensors.len());
+        let mut offset = 0;
+
+        for sensor in sensors {
+            let end = offset + sensor.data_bytes;
+
+            results.push((sensor.decode)(&response[offset..end])?);
+
+            offset = end;
+        }
+
+        Ok(results)
+    }
 }
 
 /// iRobot Create 2 Sensor Packages according to the [Create 2 Open Interface Spec](https://cdn-shop.adafruit.com/datasheets/create_2_Open_Interface_Spec.pdf)
@@ -113,6 +160,31 @@ pub enum SensorPacket {
     MainBrushMotorCurrent = 56,
     SideBrushMotorCurrent = 57,
     Stasis = 58,
+}
+
+/// A request for a specific sensor packet
+pub struct SensorRequest {
+    packet: SensorPacket,
+    data_bytes: usize,
+    decode: fn(&[u8]) -> Result<Box<dyn std::any::Any>>,
+}
+
+impl SensorRequest {
+    /// Creates a new sensor request for the specified [`SensorResponse`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use create2::sensor::{SensorRequest, data::BumpsAndWheelDropsData};
+    /// let request = SensorRequest::of::<BumpsAndWheelDropsData>();
+    /// ```
+    pub fn of<T: SensorResponse + 'static>() -> Self {
+        Self {
+            packet: T::PACKET,
+            data_bytes: T::DATA_BYTES,
+            decode: |data| Ok(Box::new(T::decode(data)?)),
+        }
+    }
 }
 
 pub trait SensorResponse: Sized {
