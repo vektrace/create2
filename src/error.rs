@@ -32,4 +32,7 @@ pub enum Error {
     /// The data read from the sensor cannot be decoded.
     #[error("failed to decode sensor data")]
     InvalidSensorData,
+    /// The checksum of a streamed sensor packet did not match the data.
+    #[error("stream checksum mismatch (expected {expected}, got {got})")]
+    StreamChecksumMismatch { expected: u8, got: u8 },
 }
