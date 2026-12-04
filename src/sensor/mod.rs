@@ -82,6 +82,24 @@ impl<T: Write + Read> Create<T> {
         Ok(results)
     }
 
+    /// Starts a stream of data packets.
+    ///
+    /// The list of packets requested is sent every 15ms.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    pub fn stream(&mut self, sensors: &[SensorRequest]) -> Result<SensorStream<'_, T>> {
+        let mut request = vec![Opcode::Stream as u8, sensors.len() as u8];
+
+        for sensor in sensors {
+            request.push(sensor.packet as u8);
+        }
+
+        self.send(&request)?;
+
+        Ok(SensorStream::new(self.port_mut(), sensors.to_vec()))
+    }
+
     /// Stops or restarts the stream without clearing the list of requested packets.
     ///
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
@@ -173,7 +191,79 @@ pub enum SensorPacket {
     Stasis = 58,
 }
 
+impl TryFrom<u8> for SensorPacket {
+    type Error = ();
+
+    fn try_from(value: u8) -> std::result::Result<Self, Self::Error> {
+        match value {
+            0 => Ok(SensorPacket::ObstacleDetection),
+            1 => Ok(SensorPacket::BasicSensors),
+            2 => Ok(SensorPacket::InfraredAndMotion),
+            3 => Ok(SensorPacket::Battery),
+            4 => Ok(SensorPacket::EnvironmentalSignals),
+            5 => Ok(SensorPacket::RobotConfiguration),
+            6 => Ok(SensorPacket::CoreSensors),
+            100 => Ok(SensorPacket::AllSensors),
+            101 => Ok(SensorPacket::OdometryAndLightBumper),
+            106 => Ok(SensorPacket::LightBumperSignals),
+            107 => Ok(SensorPacket::MotorDiagnostics),
+            7 => Ok(SensorPacket::BumpsAndWheelDrops),
+            8 => Ok(SensorPacket::Wall),
+            9 => Ok(SensorPacket::CliffLeft),
+            10 => Ok(SensorPacket::CliffFrontLeft),
+            11 => Ok(SensorPacket::CliffFrontRight),
+            12 => Ok(SensorPacket::CliffRight),
+            13 => Ok(SensorPacket::VirtualWall),
+            14 => Ok(SensorPacket::WheelOvercurrents),
+            15 => Ok(SensorPacket::DirtDetect),
+            16 => Ok(SensorPacket::UnusedByte),
+            17 => Ok(SensorPacket::InfraredCharacterOmni),
+            52 => Ok(SensorPacket::InfraredCharacterLeft),
+            53 => Ok(SensorPacket::InfraredCharacterRight),
+            18 => Ok(SensorPacket::Buttons),
+            19 => Ok(SensorPacket::Distance),
+            20 => Ok(SensorPacket::Angle),
+            21 => Ok(SensorPacket::ChargingState),
+            22 => Ok(SensorPacket::Voltage),
+            23 => Ok(SensorPacket::Current),
+            24 => Ok(SensorPacket::Temperature),
+            25 => Ok(SensorPacket::BatteryCharge),
+            26 => Ok(SensorPacket::BatteryCapacity),
+            27 => Ok(SensorPacket::WallSignal),
+            28 => Ok(SensorPacket::CliffLeftSignal),
+            29 => Ok(SensorPacket::CliffFrontLeftSignal),
+            30 => Ok(SensorPacket::CliffFrontRightSignal),
+            31 => Ok(SensorPacket::CliffRightSignal),
+            34 => Ok(SensorPacket::ChargingSourcesAvailable),
+            35 => Ok(SensorPacket::OIMode),
+            36 => Ok(SensorPacket::SongNumber),
+            37 => Ok(SensorPacket::SongPlaying),
+            38 => Ok(SensorPacket::NumberOfStreamPackets),
+            39 => Ok(SensorPacket::RequestedVelocity),
+            40 => Ok(SensorPacket::RequestedRadius),
+            41 => Ok(SensorPacket::RequestedRightVelocity),
+            42 => Ok(SensorPacket::RequestedLeftVelocity),
+            43 => Ok(SensorPacket::LeftEncoderCounts),
+            44 => Ok(SensorPacket::RightEncoderCounts),
+            45 => Ok(SensorPacket::LightBumper),
+            46 => Ok(SensorPacket::LightBumpLeftSignal),
+            47 => Ok(SensorPacket::LightBumpFrontLeftSignal),
+            48 => Ok(SensorPacket::LightBumpCenterLeftSignal),
+            49 => Ok(SensorPacket::LightBumpCenterRightSignal),
+            50 => Ok(SensorPacket::LightBumpFrontRightSignal),
+            51 => Ok(SensorPacket::LightBumpRightSignal),
+            54 => Ok(SensorPacket::LeftMotorCurrent),
+            55 => Ok(SensorPacket::RightMotorCurrent),
+            56 => Ok(SensorPacket::MainBrushMotorCurrent),
+            57 => Ok(SensorPacket::SideBrushMotorCurrent),
+            58 => Ok(SensorPacket::Stasis),
+            _ => Err(()),
+        }
+    }
+}
+
 /// A request for a specific sensor packet
+#[derive(Debug, Clone)]
 pub struct SensorRequest {
     packet: SensorPacket,
     data_bytes: usize,
@@ -204,3 +294,102 @@ pub trait SensorResponse: Sized {
 
     fn decode(data: &[u8]) -> Result<Self>;
 }
+
+/// A stream of sensor data
+///
+/// Should block while waiting for sensor data, however, it might return
+/// a [`ErrorKind::WouldBlock`](std::io::ErrorKind::WouldBlock) error.
+pub struct SensorStream<'a, T: Write + Read> {
+    port: &'a mut T,
+    sensors: Vec<SensorRequest>,
+    data_bytes: usize,
+    done: bool,
+}
+
+impl<'a, T: Write + Read> SensorStream<'a, T> {
+    pub(crate) fn new(port: &'a mut T, sensors: Vec<SensorRequest>) -> Self {
+        let data_bytes = sensors.iter().map(|s| s.data_bytes).sum();
+
+        Self {
+            port,
+            sensors,
+            data_bytes,
+            done: false,
+        }
+    }
+}
+
+impl<T: Write + Read> SensorStream<'_, T> {
+    /// Stops or restarts the stream without clearing the list of requested packets.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    /// If pause is true, the stream gets stopped without clearing the list of requested packets. If
+    /// pause is false, the stream starts using the list of packets last requested.
+    pub fn pause(&mut self, pause: bool) -> Result<()> {
+        Ok(self
+            .port
+            .write_all(&[Opcode::PauseResumeStream as u8, !pause as u8])
+            .and_then(|_| self.port.flush())?)
+    }
+}
+
+impl<'a, T: Write + Read> Iterator for SensorStream<'a, T> {
+    type Item = Result<Vec<(SensorPacket, Box<dyn std::any::Any>)>>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.done {
+            return None;
+        }
+
+        let mut buf = vec![0u8; self.data_bytes + self.sensors.len() + 3];
+
+        if let Err(e) = self.port.read_exact(&mut buf) {
+            if e.kind() == std::io::ErrorKind::UnexpectedEof {
+                self.done = true;
+                return None;
+            }
+            return Some(Err(Error::Io(e)));
+        }
+
+        let (&checksum, data) = buf.split_last().expect("buf is never empty");
+
+        let sum = data.iter().fold(0u8, |acc, b| acc.wrapping_add(*b));
+
+        if checksum.wrapping_add(sum) != 0 {
+            self.done = true;
+            return Some(Err(Error::StreamChecksumMismatch {
+                expected: sum,
+                got: checksum,
+            }));
+        }
+
+        let mut results = Vec::with_capacity(self.sensors.len());
+        // skip header and n-bytes
+        let mut offset = 2;
+
+        for sensor in &self.sensors {
+            let sensor_packet = &data[offset];
+            offset += 1;
+            let end = offset + sensor.data_bytes;
+            results.push((
+                (*sensor_packet)
+                    .try_into()
+                    .expect("sensor packets coming from the create should be valid"),
+                match (sensor.decode)(&data[offset..end]) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        self.done = true;
+                        return Some(Err(e));
+                    }
+                },
+            ));
+            offset = end;
+        }
+
+        Some(Ok(results))
+    }
+}
+
+impl<T: Write + Read> std::iter::FusedIterator for SensorStream<'_, T> {}

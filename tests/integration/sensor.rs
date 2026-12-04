@@ -1,6 +1,6 @@
 use crate::common::MockPort;
 use create2::{
-    Create, Opcode,
+    Create, Error, Opcode,
     sensor::{data::*, *},
 };
 
@@ -50,10 +50,11 @@ fn get_sensors() {
         ..Default::default()
     });
 
-    let bumper_request = SensorRequest::of::<BumpsAndWheelDropsData>();
-    let virtual_wall_request = SensorRequest::of::<VirtualWallData>();
     let data = create
-        .get_sensors(&[bumper_request, virtual_wall_request])
+        .get_sensors(&[
+            SensorRequest::of::<BumpsAndWheelDropsData>(),
+            SensorRequest::of::<VirtualWallData>(),
+        ])
         .unwrap();
 
     let bumper_data = data[0].downcast_ref::<BumpsAndWheelDropsData>().unwrap();
@@ -70,6 +71,59 @@ fn get_sensors() {
         }
     );
     assert_eq!(*virtual_wall_data, VirtualWallData(true))
+}
+
+#[test]
+fn stream() {
+    let checksum = (256 - (19 + 4 + 7 + 10 + 13 + 1)) as u8;
+    let mut create = Create::new(MockPort {
+        from_robot: vec![19, 4, 7, 10, 13, 1, checksum],
+        ..Default::default()
+    });
+
+    let mut stream = create
+        .stream(&[
+            SensorRequest::of::<BumpsAndWheelDropsData>(),
+            SensorRequest::of::<VirtualWallData>(),
+        ])
+        .unwrap();
+
+    let data = stream.next().unwrap().unwrap();
+
+    let (_, bumper_data) = data
+        .iter()
+        .find(|(p, _)| *p == SensorPacket::BumpsAndWheelDrops)
+        .unwrap();
+    let bumper_data = bumper_data
+        .downcast_ref::<BumpsAndWheelDropsData>()
+        .unwrap();
+
+    let (_, virtual_wall_data) = data
+        .iter()
+        .find(|(p, _)| *p == SensorPacket::VirtualWall)
+        .unwrap();
+
+    let virtual_wall_data = virtual_wall_data.downcast_ref::<VirtualWallData>().unwrap();
+
+    assert!(if let Some(Err(err)) = stream.next()
+        && let Error::Io(io_err) = err
+    {
+        matches!(io_err.kind(), std::io::ErrorKind::WouldBlock)
+    } else {
+        false
+    });
+
+    assert_eq!(create.port().to_robot, &[Opcode::Stream as u8, 2, 7, 13]);
+    assert_eq!(
+        *bumper_data,
+        BumpsAndWheelDropsData {
+            wheel_drop_left: true,
+            wheel_drop_right: false,
+            bump_left: true,
+            bump_right: false
+        }
+    );
+    assert_eq!(*virtual_wall_data, VirtualWallData(true));
 }
 
 #[test]
