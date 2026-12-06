@@ -9,12 +9,7 @@ use std::{
 const SENSOR_INTERVAL: time::Duration = time::Duration::from_millis(15);
 
 impl<T: Write + Read> Create<T> {
-    /// Requests the OI to send a packet of sensor data.
-    ///
-    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
-    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
-    ///
-    pub fn get_sensor<U: SensorResponse>(&mut self) -> Result<U> {
+    fn check_sensor_rate_limit(&self) -> Result<()> {
         if let Some(last) = self.last_sensor_request {
             let elapsed = last.elapsed();
 
@@ -24,6 +19,16 @@ impl<T: Write + Read> Create<T> {
                 });
             }
         }
+
+        Ok(())
+    }
+    /// Requests the OI to send a packet of sensor data.
+    ///
+    /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
+    /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
+    ///
+    pub fn get_sensor<U: SensorResponse>(&mut self) -> Result<U> {
+        self.check_sensor_rate_limit()?;
 
         self.send(&[Opcode::Sensors as u8, U::PACKET as u8])?;
 
@@ -43,15 +48,8 @@ impl<T: Write + Read> Create<T> {
         &mut self,
         sensors: &[SensorRequest],
     ) -> Result<Vec<Box<dyn std::any::Any>>> {
-        if let Some(last) = self.last_sensor_request {
-            let elapsed = last.elapsed();
+        self.check_sensor_rate_limit()?;
 
-            if elapsed < SENSOR_INTERVAL {
-                return Err(Error::SensorRateLimit {
-                    remaining: SENSOR_INTERVAL - elapsed,
-                });
-            }
-        }
 
         let mut request = vec![Opcode::QueryList as u8, sensors.len() as u8];
 
