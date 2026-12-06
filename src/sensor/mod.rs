@@ -276,8 +276,8 @@ impl SensorRequest {
     /// # Examples
     ///
     /// ```
-    /// # use create2::sensor::{SensorRequest, data::BumpsAndWheelDropsData};
-    /// let request = SensorRequest::of::<BumpsAndWheelDropsData>();
+    /// # use create2::sensor::{SensorRequest, data::BumpsAndWheelDrops};
+    /// let request = SensorRequest::of::<BumpsAndWheelDrops>();
     /// ```
     pub fn of<T: SensorResponse + 'static>() -> Self {
         Self {

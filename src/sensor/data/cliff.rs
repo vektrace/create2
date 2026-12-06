@@ -1,9 +1,9 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CliffLeftData(bool);
+pub struct CliffLeft(bool);
 
-impl SensorResponse for CliffLeftData {
+impl SensorResponse for CliffLeft {
     const PACKET: SensorPacket = SensorPacket::CliffLeft;
     const DATA_BYTES: usize = 1;
 
@@ -14,14 +14,14 @@ impl SensorResponse for CliffLeftData {
 
         let byte = data[0];
 
-        Ok(CliffLeftData((byte & 1) != 0))
+        Ok(CliffLeft((byte & 1) != 0))
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CliffFrontLeftData(bool);
+pub struct CliffFrontLeft(bool);
 
-impl SensorResponse for CliffFrontLeftData {
+impl SensorResponse for CliffFrontLeft {
     const PACKET: SensorPacket = SensorPacket::CliffFrontLeft;
     const DATA_BYTES: usize = 1;
 
@@ -32,14 +32,14 @@ impl SensorResponse for CliffFrontLeftData {
 
         let byte = data[0];
 
-        Ok(CliffFrontLeftData((byte & 1) != 0))
+        Ok(CliffFrontLeft((byte & 1) != 0))
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CliffFrontRightData(bool);
+pub struct CliffFrontRight(bool);
 
-impl SensorResponse for CliffFrontRightData {
+impl SensorResponse for CliffFrontRight {
     const PACKET: SensorPacket = SensorPacket::CliffFrontRight;
     const DATA_BYTES: usize = 1;
 
@@ -50,14 +50,14 @@ impl SensorResponse for CliffFrontRightData {
 
         let byte = data[0];
 
-        Ok(CliffFrontRightData((byte & 1) != 0))
+        Ok(CliffFrontRight((byte & 1) != 0))
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CliffRightData(bool);
+pub struct CliffRight(bool);
 
-impl SensorResponse for CliffRightData {
+impl SensorResponse for CliffRight {
     const PACKET: SensorPacket = SensorPacket::CliffRight;
     const DATA_BYTES: usize = 1;
 
@@ -68,6 +68,6 @@ impl SensorResponse for CliffRightData {
 
         let byte = data[0];
 
-        Ok(CliffRightData((byte & 1) != 0))
+        Ok(CliffRight((byte & 1) != 0))
     }
 }

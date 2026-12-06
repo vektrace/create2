@@ -11,8 +11,8 @@ fn sensor_timeout() {
         ..Default::default()
     });
 
-    assert!(create.get_sensor::<BumpsAndWheelDropsData>().is_ok());
-    assert!(create.get_sensor::<BumpsAndWheelDropsData>().is_err());
+    assert!(create.get_sensor::<BumpsAndWheelDrops>().is_ok());
+    assert!(create.get_sensor::<BumpsAndWheelDrops>().is_err());
 }
 
 #[test]
@@ -23,7 +23,7 @@ fn get_sensor() {
         ..Default::default()
     });
 
-    let sensor_data: BumpsAndWheelDropsData = create.get_sensor().unwrap();
+    let sensor_data: BumpsAndWheelDrops = create.get_sensor().unwrap();
 
     assert_eq!(
         create.port().to_robot,
@@ -34,7 +34,7 @@ fn get_sensor() {
     );
     assert_eq!(
         sensor_data,
-        BumpsAndWheelDropsData {
+        BumpsAndWheelDrops {
             wheel_drop_left: true,
             wheel_drop_right: false,
             bump_left: true,
@@ -52,25 +52,25 @@ fn get_sensors() {
 
     let data = create
         .get_sensors(&[
-            SensorRequest::of::<BumpsAndWheelDropsData>(),
-            SensorRequest::of::<VirtualWallData>(),
+            SensorRequest::of::<BumpsAndWheelDrops>(),
+            SensorRequest::of::<VirtualWall>(),
         ])
         .unwrap();
 
-    let bumper_data = data[0].downcast_ref::<BumpsAndWheelDropsData>().unwrap();
-    let virtual_wall_data = data[1].downcast_ref::<VirtualWallData>().unwrap();
+    let bumper_data = data[0].downcast_ref::<BumpsAndWheelDrops>().unwrap();
+    let virtual_wall_data = data[1].downcast_ref::<VirtualWall>().unwrap();
 
     assert_eq!(create.port().to_robot, &[Opcode::QueryList as u8, 2, 7, 13]);
     assert_eq!(
         *bumper_data,
-        BumpsAndWheelDropsData {
+        BumpsAndWheelDrops {
             wheel_drop_left: true,
             wheel_drop_right: false,
             bump_left: true,
             bump_right: false
         }
     );
-    assert_eq!(*virtual_wall_data, VirtualWallData(true))
+    assert_eq!(*virtual_wall_data, VirtualWall(true))
 }
 
 #[test]
@@ -83,8 +83,8 @@ fn stream() {
 
     let mut stream = create
         .stream(&[
-            SensorRequest::of::<BumpsAndWheelDropsData>(),
-            SensorRequest::of::<VirtualWallData>(),
+            SensorRequest::of::<BumpsAndWheelDrops>(),
+            SensorRequest::of::<VirtualWall>(),
         ])
         .unwrap();
 
@@ -94,16 +94,14 @@ fn stream() {
         .iter()
         .find(|(p, _)| *p == SensorPacket::BumpsAndWheelDrops)
         .unwrap();
-    let bumper_data = bumper_data
-        .downcast_ref::<BumpsAndWheelDropsData>()
-        .unwrap();
+    let bumper_data = bumper_data.downcast_ref::<BumpsAndWheelDrops>().unwrap();
 
     let (_, virtual_wall_data) = data
         .iter()
         .find(|(p, _)| *p == SensorPacket::VirtualWall)
         .unwrap();
 
-    let virtual_wall_data = virtual_wall_data.downcast_ref::<VirtualWallData>().unwrap();
+    let virtual_wall_data = virtual_wall_data.downcast_ref::<VirtualWall>().unwrap();
 
     assert!(if let Some(Err(err)) = stream.next()
         && let Error::Io(io_err) = err
@@ -116,14 +114,14 @@ fn stream() {
     assert_eq!(create.port().to_robot, &[Opcode::Stream as u8, 2, 7, 13]);
     assert_eq!(
         *bumper_data,
-        BumpsAndWheelDropsData {
+        BumpsAndWheelDrops {
             wheel_drop_left: true,
             wheel_drop_right: false,
             bump_left: true,
             bump_right: false
         }
     );
-    assert_eq!(*virtual_wall_data, VirtualWallData(true));
+    assert_eq!(*virtual_wall_data, VirtualWall(true));
 }
 
 #[test]

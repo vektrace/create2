@@ -4,14 +4,14 @@ use super::{Error, SensorPacket, SensorResponse};
 use crate::Result;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BumpsAndWheelDropsData {
+pub struct BumpsAndWheelDrops {
     pub wheel_drop_left: bool,
     pub wheel_drop_right: bool,
     pub bump_left: bool,
     pub bump_right: bool,
 }
 
-impl SensorResponse for BumpsAndWheelDropsData {
+impl SensorResponse for BumpsAndWheelDrops {
     const PACKET: SensorPacket = SensorPacket::BumpsAndWheelDrops;
     const DATA_BYTES: usize = 1;
 
@@ -22,7 +22,7 @@ impl SensorResponse for BumpsAndWheelDropsData {
 
         let byte = data[0];
 
-        Ok(BumpsAndWheelDropsData {
+        Ok(BumpsAndWheelDrops {
             wheel_drop_left: (byte & (1 << 3)) != 0,
             wheel_drop_right: (byte & (1 << 2)) != 0,
             bump_left: (byte & (1 << 1)) != 0,
@@ -32,9 +32,9 @@ impl SensorResponse for BumpsAndWheelDropsData {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WallData(bool);
+pub struct Wall(bool);
 
-impl SensorResponse for WallData {
+impl SensorResponse for Wall {
     const PACKET: SensorPacket = SensorPacket::Wall;
     const DATA_BYTES: usize = 1;
 
@@ -45,14 +45,14 @@ impl SensorResponse for WallData {
 
         let byte = data[0];
 
-        Ok(WallData((byte & 1) != 0))
+        Ok(Wall((byte & 1) != 0))
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VirtualWallData(pub bool);
+pub struct VirtualWall(pub bool);
 
-impl SensorResponse for VirtualWallData {
+impl SensorResponse for VirtualWall {
     const PACKET: SensorPacket = SensorPacket::VirtualWall;
     const DATA_BYTES: usize = 1;
 
@@ -63,19 +63,19 @@ impl SensorResponse for VirtualWallData {
 
         let byte = data[0];
 
-        Ok(VirtualWallData((byte & 1) != 0))
+        Ok(VirtualWall((byte & 1) != 0))
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WheelOvercurrentsData {
+pub struct WheelOvercurrents {
     pub left_wheel: bool,
     pub right_wheel: bool,
     pub main_brush: bool,
     pub side_brush: bool,
 }
 
-impl SensorResponse for WheelOvercurrentsData {
+impl SensorResponse for WheelOvercurrents {
     const PACKET: SensorPacket = SensorPacket::WheelOvercurrents;
     const DATA_BYTES: usize = 1;
 
@@ -86,7 +86,7 @@ impl SensorResponse for WheelOvercurrentsData {
 
         let byte = data[0];
 
-        Ok(WheelOvercurrentsData {
+        Ok(WheelOvercurrents {
             left_wheel: (byte & (1 << 4)) != 0,
             right_wheel: (byte & (1 << 3)) != 0,
             main_brush: (byte & (1 << 2)) != 0,
@@ -96,9 +96,9 @@ impl SensorResponse for WheelOvercurrentsData {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DirtDetectData(pub u8);
+pub struct DirtDetect(pub u8);
 
-impl SensorResponse for DirtDetectData {
+impl SensorResponse for DirtDetect {
     const PACKET: SensorPacket = SensorPacket::DirtDetect;
     const DATA_BYTES: usize = 1;
 
@@ -107,6 +107,6 @@ impl SensorResponse for DirtDetectData {
             return Err(Error::InvalidSensorData);
         }
 
-        Ok(DirtDetectData(data[0]))
+        Ok(DirtDetect(data[0]))
     }
 }
