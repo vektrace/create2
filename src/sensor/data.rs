@@ -30,6 +30,24 @@ impl SensorResponse for BumpsAndWheelDropsData {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WallData(bool);
+
+impl SensorResponse for WallData {
+    const PACKET: SensorPacket = SensorPacket::Wall;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        let byte = data[0];
+
+        Ok(WallData((byte & 1) != 0))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VirtualWallData(pub bool);
 
 impl SensorResponse for VirtualWallData {
