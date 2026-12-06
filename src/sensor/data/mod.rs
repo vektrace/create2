@@ -111,3 +111,39 @@ impl SensorResponse for DirtDetect {
         Ok(DirtDetect(data[0]))
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Buttons {
+    pub clock: bool,
+    pub schedule: bool,
+    pub day: bool,
+    pub hour: bool,
+    pub minute: bool,
+    pub dock: bool,
+    pub spot: bool,
+    pub clean: bool,
+}
+
+impl SensorResponse for Buttons {
+    const PACKET: SensorPacket = SensorPacket::Buttons;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        let byte = data[0];
+
+        Ok(Buttons {
+            clock: (byte & (1 << 7)) != 0,
+            schedule: (byte & (1 << 6)) != 0,
+            day: (byte & (1 << 5)) != 0,
+            hour: (byte & (1 << 4)) != 0,
+            minute: (byte & (1 << 3)) != 0,
+            dock: (byte & (1 << 2)) != 0,
+            spot: (byte & (1 << 1)) != 0,
+            clean: (byte & 1) != 0,
+        })
+    }
+}
