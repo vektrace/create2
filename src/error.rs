@@ -32,7 +32,16 @@ pub enum Error {
     /// The data read from the sensor cannot be decoded.
     #[error("failed to decode sensor data")]
     InvalidSensorData,
+    /// Too many sensors were requested, maximum 255.
+    #[error("{count} sensors requested, maximum is 255")]
+    TooManySensorsRequested { count: usize },
     /// The checksum of a streamed sensor packet did not match the data.
     #[error("stream checksum mismatch (expected {expected}, got {got})")]
     StreamChecksumMismatch { expected: u8, got: u8 },
+    /// The header of a streamed sensor packet was invalid.
+    #[error("invalid stream header (expected {expected}, got {got})")]
+    InvalidStreamHeader { expected: u8, got: u8 },
+    /// The length of a streamed sensor packet did not match the expected one.
+    #[error("invalid stream length (expected {expected}, got {got})")]
+    InvalidStreamLength { expected: u8, got: u8 },
 }

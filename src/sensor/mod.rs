@@ -52,6 +52,11 @@ impl<T: Write + Read> Create<T> {
     ) -> Result<Vec<Box<dyn std::any::Any>>> {
         self.check_sensor_rate_limit()?;
 
+        if sensors.len() > u8::MAX as usize {
+            return Err(Error::TooManySensorsRequested {
+                count: sensors.len(),
+            });
+        }
 
         let mut request = vec![Opcode::QueryList as u8, sensors.len() as u8];
 
@@ -89,6 +94,12 @@ impl<T: Write + Read> Create<T> {
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
     /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     pub fn stream(&mut self, sensors: &[SensorRequest]) -> Result<SensorStream<'_, T>> {
+        if sensors.len() > u8::MAX as usize {
+            return Err(Error::TooManySensorsRequested {
+                count: sensors.len(),
+            });
+        }
+
         let mut request = vec![Opcode::Stream as u8, sensors.len() as u8];
 
         for sensor in sensors {
@@ -366,6 +377,23 @@ impl<'a, T: Write + Read> Iterator for SensorStream<'a, T> {
             return Some(Err(Error::StreamChecksumMismatch {
                 expected: sum,
                 got: checksum,
+            }));
+        }
+
+        if buf[0] != 19 {
+            self.done = true;
+            return Some(Err(Error::InvalidStreamHeader {
+                expected: 19,
+                got: buf[0],
+            }));
+        }
+
+        let expected_bytes = (self.data_bytes + self.sensors.len()) as u8;
+        if buf[1] != expected_bytes {
+            self.done = true;
+            return Some(Err(Error::InvalidStreamLength {
+                expected: expected_bytes,
+                got: buf[1],
             }));
         }
 
