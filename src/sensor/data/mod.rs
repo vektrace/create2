@@ -147,3 +147,41 @@ impl SensorResponse for Buttons {
         })
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Distance(pub i16);
+
+impl SensorResponse for Distance {
+    const PACKET: SensorPacket = SensorPacket::Distance;
+    const DATA_BYTES: usize = 2;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        Ok(Distance(i16::from_be_bytes(
+            data.try_into()
+                .expect("data is guaranteed to be the correct length"),
+        )))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Angle(pub i16);
+
+impl SensorResponse for Angle {
+    const PACKET: SensorPacket = SensorPacket::Angle;
+    const DATA_BYTES: usize = 2;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        Ok(Angle(i16::from_be_bytes(
+            data.try_into()
+                .expect("data is guaranteed to be the correct length"),
+        )))
+    }
+}
