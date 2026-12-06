@@ -285,6 +285,11 @@ impl SensorRequest {
             decode: |data| Ok(Box::new(T::decode(data)?)),
         }
     }
+
+    /// The sensor packet this request refers to.
+    pub fn packet(&self) -> SensorPacket {
+        self.packet
+    }
 }
 
 pub trait SensorResponse: Sized {
