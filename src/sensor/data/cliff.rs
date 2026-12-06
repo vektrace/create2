@@ -1,7 +1,7 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CliffLeft(bool);
+pub struct CliffLeft(pub bool);
 
 impl SensorResponse for CliffLeft {
     const PACKET: SensorPacket = SensorPacket::CliffLeft;
@@ -19,7 +19,7 @@ impl SensorResponse for CliffLeft {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CliffFrontLeft(bool);
+pub struct CliffFrontLeft(pub bool);
 
 impl SensorResponse for CliffFrontLeft {
     const PACKET: SensorPacket = SensorPacket::CliffFrontLeft;
@@ -37,7 +37,7 @@ impl SensorResponse for CliffFrontLeft {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CliffFrontRight(bool);
+pub struct CliffFrontRight(pub bool);
 
 impl SensorResponse for CliffFrontRight {
     const PACKET: SensorPacket = SensorPacket::CliffFrontRight;
@@ -55,7 +55,7 @@ impl SensorResponse for CliffFrontRight {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CliffRight(bool);
+pub struct CliffRight(pub bool);
 
 impl SensorResponse for CliffRight {
     const PACKET: SensorPacket = SensorPacket::CliffRight;

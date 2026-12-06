@@ -34,7 +34,7 @@ impl SensorResponse for BumpsAndWheelDrops {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Wall(bool);
+pub struct Wall(pub bool);
 
 impl SensorResponse for Wall {
     const PACKET: SensorPacket = SensorPacket::Wall;
