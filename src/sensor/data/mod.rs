@@ -1,3 +1,4 @@
+pub mod battery;
 pub mod cliff;
 pub mod infrared_character;
 
