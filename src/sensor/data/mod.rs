@@ -5,7 +5,7 @@ pub mod infrared_character;
 use super::{Error, SensorPacket, SensorResponse};
 use crate::Result;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BumpsAndWheelDrops {
     pub wheel_drop_left: bool,
     pub wheel_drop_right: bool,
@@ -33,7 +33,7 @@ impl SensorResponse for BumpsAndWheelDrops {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Wall(bool);
 
 impl SensorResponse for Wall {
@@ -51,7 +51,7 @@ impl SensorResponse for Wall {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VirtualWall(pub bool);
 
 impl SensorResponse for VirtualWall {
@@ -69,7 +69,7 @@ impl SensorResponse for VirtualWall {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WheelOvercurrents {
     pub left_wheel: bool,
     pub right_wheel: bool,
@@ -97,7 +97,7 @@ impl SensorResponse for WheelOvercurrents {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DirtDetect(pub u8);
 
 impl SensorResponse for DirtDetect {
@@ -113,7 +113,7 @@ impl SensorResponse for DirtDetect {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Buttons {
     pub clock: bool,
     pub schedule: bool,
@@ -149,7 +149,7 @@ impl SensorResponse for Buttons {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Distance(pub i16);
 
 impl SensorResponse for Distance {
@@ -168,7 +168,7 @@ impl SensorResponse for Distance {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Angle(pub i16);
 
 impl SensorResponse for Angle {

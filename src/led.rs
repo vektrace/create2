@@ -100,7 +100,7 @@ impl<T: Write + Read> Create<T> {
 }
 
 /// One digit on a seven segment display
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SevenSegmentDisplay {
     pub top: bool,
     pub top_left: bool,

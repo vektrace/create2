@@ -1,6 +1,6 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CliffLeft(bool);
 
 impl SensorResponse for CliffLeft {
@@ -18,7 +18,7 @@ impl SensorResponse for CliffLeft {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CliffFrontLeft(bool);
 
 impl SensorResponse for CliffFrontLeft {
@@ -36,7 +36,7 @@ impl SensorResponse for CliffFrontLeft {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CliffFrontRight(bool);
 
 impl SensorResponse for CliffFrontRight {
@@ -54,7 +54,7 @@ impl SensorResponse for CliffFrontRight {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CliffRight(bool);
 
 impl SensorResponse for CliffRight {

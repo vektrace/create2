@@ -1,6 +1,6 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InfraredCharacterOmni(pub u8);
 
 impl SensorResponse for InfraredCharacterOmni {
@@ -16,7 +16,7 @@ impl SensorResponse for InfraredCharacterOmni {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InfraredCharacterLeft(pub u8);
 
 impl SensorResponse for InfraredCharacterLeft {
@@ -32,7 +32,7 @@ impl SensorResponse for InfraredCharacterLeft {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InfraredCharacterRight(pub u8);
 
 impl SensorResponse for InfraredCharacterRight {

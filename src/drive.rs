@@ -23,7 +23,7 @@ impl<T: Write + Read> Create<T> {
             return Err(Error::InvalidVelocity);
         }
 
-        let radius = radius.to_bits()?;
+        let radius = radius.bits()?;
 
         let [velocity_high, velocity_low] = velocity.to_be_bytes();
         let [radius_high, radius_low] = radius.to_be_bytes();
@@ -88,6 +88,7 @@ impl<T: Write + Read> Create<T> {
 }
 
 /// Turn radius for [`Create::drive`]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Radius {
     /// Radius in mm measured from the center of the turning circle to the robot's center. Positive
     /// turns left, negative turns right.
@@ -103,7 +104,7 @@ pub enum Radius {
 }
 
 impl Radius {
-    fn to_bits(&self) -> Result<u16> {
+    fn bits(&self) -> Result<u16> {
         match self {
             Radius::Turn(r) if (-2000..=2000).contains(r) => Ok(*r as u16),
             Radius::Turn(_) => Err(Error::InvalidRadius),

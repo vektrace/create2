@@ -152,7 +152,7 @@ pub enum NoteName {
 }
 
 /// A song in the robot's song bank
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum SongBank {
     Song1 = 0,

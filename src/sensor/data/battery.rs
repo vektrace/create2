@@ -1,6 +1,6 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum ChargingState {
     NotCharging = 0,
@@ -40,7 +40,7 @@ impl SensorResponse for ChargingState {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Voltage(pub u16);
 
 impl SensorResponse for Voltage {
@@ -59,7 +59,7 @@ impl SensorResponse for Voltage {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Current(pub i16);
 
 impl SensorResponse for Current {
@@ -78,7 +78,7 @@ impl SensorResponse for Current {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Temperature(pub i8);
 
 impl SensorResponse for Temperature {
@@ -94,7 +94,7 @@ impl SensorResponse for Temperature {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BatteryCharge(pub u16);
 
 impl SensorResponse for BatteryCharge {
@@ -113,7 +113,7 @@ impl SensorResponse for BatteryCharge {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BatteryCapacity(pub u16);
 
 impl SensorResponse for BatteryCapacity {
