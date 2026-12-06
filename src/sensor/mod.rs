@@ -147,7 +147,7 @@ pub enum SensorPacket {
     VirtualWall = 13,
     WheelOvercurrents = 14,
     DirtDetect = 15,
-    UnusedByte = 16,
+    // UnusedByte = 16
     InfraredCharacterOmni = 17,
     InfraredCharacterLeft = 52,
     InfraredCharacterRight = 53,
@@ -216,7 +216,6 @@ impl TryFrom<u8> for SensorPacket {
             13 => Ok(SensorPacket::VirtualWall),
             14 => Ok(SensorPacket::WheelOvercurrents),
             15 => Ok(SensorPacket::DirtDetect),
-            16 => Ok(SensorPacket::UnusedByte),
             17 => Ok(SensorPacket::InfraredCharacterOmni),
             52 => Ok(SensorPacket::InfraredCharacterLeft),
             53 => Ok(SensorPacket::InfraredCharacterRight),
