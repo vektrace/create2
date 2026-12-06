@@ -66,3 +66,47 @@ impl SensorResponse for VirtualWallData {
         Ok(VirtualWallData((byte & 1) != 0))
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WheelOvercurrentsData {
+    pub left_wheel: bool,
+    pub right_wheel: bool,
+    pub main_brush: bool,
+    pub side_brush: bool,
+}
+
+impl SensorResponse for WheelOvercurrentsData {
+    const PACKET: SensorPacket = SensorPacket::WheelOvercurrents;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        let byte = data[0];
+
+        Ok(WheelOvercurrentsData {
+            left_wheel: (byte & (1 << 4)) != 0,
+            right_wheel: (byte & (1 << 3)) != 0,
+            main_brush: (byte & (1 << 2)) != 0,
+            side_brush: (byte & 1) != 0,
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DirtDetectData(pub u8);
+
+impl SensorResponse for DirtDetectData {
+    const PACKET: SensorPacket = SensorPacket::DirtDetect;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        Ok(DirtDetectData(data[0]))
+    }
+}
