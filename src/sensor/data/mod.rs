@@ -1,4 +1,5 @@
 pub mod cliff;
+pub mod infrared_character;
 
 use super::{Error, SensorPacket, SensorResponse};
 use crate::Result;
