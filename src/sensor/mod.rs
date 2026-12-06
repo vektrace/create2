@@ -42,6 +42,8 @@ impl<T: Write + Read> Create<T> {
 
     /// Requests the OI to send a list of sensor data.
     ///
+    /// Sensor data is returned in the same order as requested.
+    ///
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
     /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     pub fn get_sensors(
