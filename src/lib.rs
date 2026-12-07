@@ -1,5 +1,35 @@
 #![doc = include_str!("../README.md")]
 
+macro_rules! u8_enum {
+    (
+        $(#[$attr:meta])*
+        $name:ident { $($(#[$variant_attr:meta])* $variant:ident: $discriminant:literal),+ $(,)? }
+    ) => {
+        $(#[$attr])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        #[repr(u8)]
+        pub enum $name {
+            $(
+                $(#[$variant_attr])*
+                $variant = $discriminant,
+            )*
+        }
+
+        impl TryFrom<u8> for $name {
+            type Error = ();
+
+            fn try_from(value: u8) -> std::result::Result<Self, Self::Error> {
+                match value {
+                    $(
+                        $discriminant => Ok(Self::$variant),
+                    )*
+                    _ => Err(()),
+                }
+            }
+        }
+    };
+}
+
 mod button;
 mod clean;
 mod dock;
