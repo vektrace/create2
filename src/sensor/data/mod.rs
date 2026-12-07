@@ -183,3 +183,19 @@ sensor_int!(
     Angle,
     i16
 );
+
+sensor_int!(
+    /// TODO:
+    WallSignal,
+    WallSignal,
+    u16
+);
+
+sensor_bits!(
+    /// TODO:
+    ChargingSourcesAvailable,
+    ChargingSourcesAvailable {
+        home_base: 1,
+        internal_charger: 0,
+    }
+);
