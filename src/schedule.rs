@@ -144,39 +144,23 @@ pub struct WeeklyTime {
     pub time: Time,
 }
 
-/// A day of the week
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[repr(u8)]
-pub enum Day {
-    Sunday = 0,
-    Monday = 1,
-    Tuesday = 2,
-    Wednesday = 3,
-    Thursday = 4,
-    Friday = 5,
-    Saturday = 6,
-}
+u8_enum!(
+    /// A day of the week
+    #[derive(PartialOrd, Ord)]
+    Day {
+        Sunday: 0,
+        Monday: 1,
+        Tuesday: 2,
+        Wednesday: 3,
+        Thursday: 4,
+        Friday: 5,
+        Saturday: 6,
+    }
+);
 
 impl Day {
     pub(crate) const fn bit(self) -> u8 {
         1 << (self as u8)
-    }
-}
-
-impl TryFrom<u8> for Day {
-    type Error = ();
-
-    fn try_from(value: u8) -> std::result::Result<Self, Self::Error> {
-        match value {
-            0 => Ok(Day::Sunday),
-            1 => Ok(Day::Monday),
-            2 => Ok(Day::Tuesday),
-            3 => Ok(Day::Wednesday),
-            4 => Ok(Day::Thursday),
-            5 => Ok(Day::Friday),
-            6 => Ok(Day::Saturday),
-            _ => Err(()),
-        }
     }
 }
 

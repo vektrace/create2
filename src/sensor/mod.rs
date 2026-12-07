@@ -123,154 +123,84 @@ impl<T: Write + Read> Create<T> {
     }
 }
 
-/// iRobot Create 2 Sensor Packages according to the [Create 2 Open Interface Spec](https://cdn-shop.adafruit.com/datasheets/create_2_Open_Interface_Spec.pdf)
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(u8)]
-pub enum SensorPacket {
-    /// Contains packets: 7 - 26
-    ObstacleDetection = 0,
-    /// Contains packets: 7 - 16
-    BasicSensors = 1,
-    /// Contains packets: 17 - 20
-    InfraredAndMotion = 2,
-    /// Contains packets: 21 - 26
-    Battery = 3,
-    /// Contains packets: 27 - 34
-    EnvironmentalSignals = 4,
-    /// Contains packets: 35 - 42
-    RobotConfiguration = 5,
-    /// Contains packets: 7 - 42
-    CoreSensors = 6,
-    /// Contains all packets
-    AllSensors = 100,
-    /// Contains packets: 43 - 58
-    OdometryAndLightBumper = 101,
-    /// Contains packets: 46 - 51
-    LightBumperSignals = 106,
-    /// Contains packets: 54 - 58
-    MotorDiagnostics = 107,
-    BumpsAndWheelDrops = 7,
-    Wall = 8,
-    CliffLeft = 9,
-    CliffFrontLeft = 10,
-    CliffFrontRight = 11,
-    CliffRight = 12,
-    VirtualWall = 13,
-    WheelOvercurrents = 14,
-    DirtDetect = 15,
-    // UnusedByte = 16
-    InfraredCharacterOmni = 17,
-    InfraredCharacterLeft = 52,
-    InfraredCharacterRight = 53,
-    Buttons = 18,
-    Distance = 19,
-    Angle = 20,
-    ChargingState = 21,
-    Voltage = 22,
-    Current = 23,
-    Temperature = 24,
-    BatteryCharge = 25,
-    BatteryCapacity = 26,
-    WallSignal = 27,
-    CliffLeftSignal = 28,
-    CliffFrontLeftSignal = 29,
-    CliffFrontRightSignal = 30,
-    CliffRightSignal = 31,
-    // Unused = 32 & 33
-    ChargingSourcesAvailable = 34,
-    OIMode = 35,
-    SongNumber = 36,
-    SongPlaying = 37,
-    NumberOfStreamPackets = 38,
-    RequestedVelocity = 39,
-    RequestedRadius = 40,
-    RequestedRightVelocity = 41,
-    RequestedLeftVelocity = 42,
-    LeftEncoderCounts = 43,
-    RightEncoderCounts = 44,
-    LightBumper = 45,
-    LightBumpLeftSignal = 46,
-    LightBumpFrontLeftSignal = 47,
-    LightBumpCenterLeftSignal = 48,
-    LightBumpCenterRightSignal = 49,
-    LightBumpFrontRightSignal = 50,
-    LightBumpRightSignal = 51,
-    LeftMotorCurrent = 54,
-    RightMotorCurrent = 55,
-    MainBrushMotorCurrent = 56,
-    SideBrushMotorCurrent = 57,
-    Stasis = 58,
-}
-
-impl TryFrom<u8> for SensorPacket {
-    type Error = ();
-
-    fn try_from(value: u8) -> std::result::Result<Self, Self::Error> {
-        match value {
-            0 => Ok(SensorPacket::ObstacleDetection),
-            1 => Ok(SensorPacket::BasicSensors),
-            2 => Ok(SensorPacket::InfraredAndMotion),
-            3 => Ok(SensorPacket::Battery),
-            4 => Ok(SensorPacket::EnvironmentalSignals),
-            5 => Ok(SensorPacket::RobotConfiguration),
-            6 => Ok(SensorPacket::CoreSensors),
-            100 => Ok(SensorPacket::AllSensors),
-            101 => Ok(SensorPacket::OdometryAndLightBumper),
-            106 => Ok(SensorPacket::LightBumperSignals),
-            107 => Ok(SensorPacket::MotorDiagnostics),
-            7 => Ok(SensorPacket::BumpsAndWheelDrops),
-            8 => Ok(SensorPacket::Wall),
-            9 => Ok(SensorPacket::CliffLeft),
-            10 => Ok(SensorPacket::CliffFrontLeft),
-            11 => Ok(SensorPacket::CliffFrontRight),
-            12 => Ok(SensorPacket::CliffRight),
-            13 => Ok(SensorPacket::VirtualWall),
-            14 => Ok(SensorPacket::WheelOvercurrents),
-            15 => Ok(SensorPacket::DirtDetect),
-            17 => Ok(SensorPacket::InfraredCharacterOmni),
-            52 => Ok(SensorPacket::InfraredCharacterLeft),
-            53 => Ok(SensorPacket::InfraredCharacterRight),
-            18 => Ok(SensorPacket::Buttons),
-            19 => Ok(SensorPacket::Distance),
-            20 => Ok(SensorPacket::Angle),
-            21 => Ok(SensorPacket::ChargingState),
-            22 => Ok(SensorPacket::Voltage),
-            23 => Ok(SensorPacket::Current),
-            24 => Ok(SensorPacket::Temperature),
-            25 => Ok(SensorPacket::BatteryCharge),
-            26 => Ok(SensorPacket::BatteryCapacity),
-            27 => Ok(SensorPacket::WallSignal),
-            28 => Ok(SensorPacket::CliffLeftSignal),
-            29 => Ok(SensorPacket::CliffFrontLeftSignal),
-            30 => Ok(SensorPacket::CliffFrontRightSignal),
-            31 => Ok(SensorPacket::CliffRightSignal),
-            34 => Ok(SensorPacket::ChargingSourcesAvailable),
-            35 => Ok(SensorPacket::OIMode),
-            36 => Ok(SensorPacket::SongNumber),
-            37 => Ok(SensorPacket::SongPlaying),
-            38 => Ok(SensorPacket::NumberOfStreamPackets),
-            39 => Ok(SensorPacket::RequestedVelocity),
-            40 => Ok(SensorPacket::RequestedRadius),
-            41 => Ok(SensorPacket::RequestedRightVelocity),
-            42 => Ok(SensorPacket::RequestedLeftVelocity),
-            43 => Ok(SensorPacket::LeftEncoderCounts),
-            44 => Ok(SensorPacket::RightEncoderCounts),
-            45 => Ok(SensorPacket::LightBumper),
-            46 => Ok(SensorPacket::LightBumpLeftSignal),
-            47 => Ok(SensorPacket::LightBumpFrontLeftSignal),
-            48 => Ok(SensorPacket::LightBumpCenterLeftSignal),
-            49 => Ok(SensorPacket::LightBumpCenterRightSignal),
-            50 => Ok(SensorPacket::LightBumpFrontRightSignal),
-            51 => Ok(SensorPacket::LightBumpRightSignal),
-            54 => Ok(SensorPacket::LeftMotorCurrent),
-            55 => Ok(SensorPacket::RightMotorCurrent),
-            56 => Ok(SensorPacket::MainBrushMotorCurrent),
-            57 => Ok(SensorPacket::SideBrushMotorCurrent),
-            58 => Ok(SensorPacket::Stasis),
-            _ => Err(()),
-        }
+u8_enum!(
+    /// iRobot Create 2 Sensor Packages according to the [Create 2 Open Interface Spec](https://cdn-shop.adafruit.com/datasheets/create_2_Open_Interface_Spec.pdf)
+    SensorPacket {
+        /// Contains packets: 7 - 26
+        ObstacleDetection: 0,
+        /// Contains packets: 7 - 16
+        BasicSensors: 1,
+        /// Contains packets: 17 - 20
+        InfraredAndMotion: 2,
+        /// Contains packets: 21 - 26
+        Battery: 3,
+        /// Contains packets: 27 - 34
+        EnvironmentalSignals: 4,
+        /// Contains packets: 35 - 42
+        RobotConfiguration: 5,
+        /// Contains packets: 7 - 42
+        CoreSensors: 6,
+        /// Contains all packets
+        AllSensors: 100,
+        /// Contains packets: 43 - 58
+        OdometryAndLightBumper: 101,
+        /// Contains packets: 46 - 51
+        LightBumperSignals: 106,
+        /// Contains packets: 54 - 58
+        MotorDiagnostics: 107,
+        BumpsAndWheelDrops: 7,
+        Wall: 8,
+        CliffLeft: 9,
+        CliffFrontLeft: 10,
+        CliffFrontRight: 11,
+        CliffRight: 12,
+        VirtualWall: 13,
+        WheelOvercurrents: 14,
+        DirtDetect: 15,
+        // UnusedByte = 16
+        InfraredCharacterOmni: 17,
+        InfraredCharacterLeft: 52,
+        InfraredCharacterRight: 53,
+        Buttons: 18,
+        Distance: 19,
+        Angle: 20,
+        ChargingState: 21,
+        Voltage: 22,
+        Current: 23,
+        Temperature: 24,
+        BatteryCharge: 25,
+        BatteryCapacity: 26,
+        WallSignal: 27,
+        CliffLeftSignal: 28,
+        CliffFrontLeftSignal: 29,
+        CliffFrontRightSignal: 30,
+        CliffRightSignal: 31,
+        // Unused = 32 & 33
+        ChargingSourcesAvailable: 34,
+        OIMode: 35,
+        SongNumber: 36,
+        SongPlaying: 37,
+        NumberOfStreamPackets: 38,
+        RequestedVelocity: 39,
+        RequestedRadius: 40,
+        RequestedRightVelocity: 41,
+        RequestedLeftVelocity: 42,
+        LeftEncoderCounts: 43,
+        RightEncoderCounts: 44,
+        LightBumper: 45,
+        LightBumpLeftSignal: 46,
+        LightBumpFrontLeftSignal: 47,
+        LightBumpCenterLeftSignal: 48,
+        LightBumpCenterRightSignal: 49,
+        LightBumpFrontRightSignal: 50,
+        LightBumpRightSignal: 51,
+        LeftMotorCurrent: 54,
+        RightMotorCurrent: 55,
+        MainBrushMotorCurrent: 56,
+        SideBrushMotorCurrent: 57,
+        Stasis: 58,
     }
-}
+);
 
 /// A request for a specific sensor packet
 #[derive(Debug, Clone)]

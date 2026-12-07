@@ -15,19 +15,19 @@ impl<T: Write + Read> Create<T> {
     }
 }
 
-/// A button on the robot
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[repr(u8)]
-pub enum Button {
-    Clean = 0,
-    Spot = 1,
-    Dock = 2,
-    Minute = 3,
-    Hour = 4,
-    Day = 5,
-    Schedule = 6,
-    Clock = 7,
-}
+u8_enum!(
+    /// A button on the robot
+    Button {
+        Clean: 0,
+        Spot: 1,
+        Dock: 2,
+        Minute: 3,
+        Hour: 4,
+        Day: 5,
+        Schedule: 6,
+        Clock: 7,
+    }
+);
 
 impl Button {
     pub(crate) const fn bit(self) -> u8 {
