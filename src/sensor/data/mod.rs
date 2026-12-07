@@ -112,7 +112,7 @@ pub mod cliff;
 pub mod infrared_character;
 
 use super::{Error, SensorPacket, SensorResponse};
-use crate::Result;
+use crate::{OperatingMode, Result};
 
 sensor_bits!(
     /// TODO:
@@ -199,3 +199,22 @@ sensor_bits!(
         internal_charger: 0,
     }
 );
+
+impl SensorResponse for OperatingMode {
+    const PACKET: SensorPacket = SensorPacket::OIMode;
+    const DATA_BYTES: usize = 1;
+
+    fn decode(data: &[u8]) -> Result<Self> {
+        if data.len() != Self::DATA_BYTES {
+            return Err(Error::InvalidSensorData);
+        }
+
+        match data[0] {
+            0 => Ok(OperatingMode::Off),
+            1 => Ok(OperatingMode::Passive),
+            2 => Ok(OperatingMode::Safe),
+            3 => Ok(OperatingMode::Full),
+            _ => Err(Error::InvalidSensorData),
+        }
+    }
+}
