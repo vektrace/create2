@@ -30,6 +30,7 @@ pub struct AutoOnVirtualWall {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum InfraredCharacter {
+    None = 0,
     /// Sent by IR Remote Control
     Left = 129,
     Forward = 130,
@@ -98,6 +99,7 @@ impl TryFrom<u8> for InfraredCharacter {
         }
 
         match value {
+            0 => Ok(Self::None),
             129 => Ok(Self::Left),
             130 => Ok(Self::Forward),
             131 => Ok(Self::Right),
