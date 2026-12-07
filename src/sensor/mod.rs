@@ -127,9 +127,9 @@ u8_enum!(
     /// iRobot Create 2 Sensor Packages according to the [Create 2 Open Interface Spec](https://cdn-shop.adafruit.com/datasheets/create_2_Open_Interface_Spec.pdf)
     SensorPacket {
         /// Contains packets: 7 - 26
-        ObstacleDetection: 0,
+        BasicSensors: 0,
         /// Contains packets: 7 - 16
-        BasicSensors: 1,
+        ObstacleDetection: 1,
         /// Contains packets: 17 - 20
         InfraredAndMotion: 2,
         /// Contains packets: 21 - 26
