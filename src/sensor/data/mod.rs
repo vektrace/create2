@@ -222,3 +222,30 @@ impl SensorResponse for OperatingMode {
         }
     }
 }
+
+sensor_int!(
+    /// TODO:
+    NumberOfStreamPackets,
+    NumberOfStreamPackets,
+    u8
+);
+
+sensor_int!(
+    /// TODO:
+    LeftEncoderCounts,
+    LeftEncoderCounts,
+    u16
+);
+
+sensor_int!(
+    /// TODO:
+    RightEncoderCounts,
+    RightEncoderCounts,
+    u16
+);
+
+sensor_bool!(
+    /// TODO:
+    Stasis,
+    Stasis
+);
