@@ -110,6 +110,7 @@ macro_rules! sensor_enum {
 pub mod battery;
 pub mod cliff;
 pub mod infrared_character;
+pub mod light_bumper;
 pub mod requested;
 pub mod song;
 
