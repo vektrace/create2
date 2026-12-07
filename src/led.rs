@@ -20,8 +20,10 @@ impl<T: Write + Read> Create<T> {
         power_color: u8,
         power_intensity: u8,
     ) -> Result<()> {
-        let led_bits =
-            ((check_robot as u8) << 3) | ((dock as u8) << 2) | ((spot as u8) << 1) | (debris as u8);
+        let led_bits = (u8::from(check_robot) << 3)
+            | (u8::from(dock) << 2)
+            | (u8::from(spot) << 1)
+            | u8::from(debris);
 
         self.send(&[Opcode::LEDs as u8, led_bits, power_color, power_intensity])
     }
@@ -41,11 +43,11 @@ impl<T: Write + Read> Create<T> {
         colon: bool,
     ) -> Result<()> {
         let weekday_bits = weekday_led.iter().map(|d| d.bit()).sum();
-        let scheduling_bits = ((schedule as u8) << 4)
-            | ((clock as u8) << 3)
-            | ((am as u8) << 2)
-            | ((pm as u8) << 1)
-            | (colon as u8);
+        let scheduling_bits = (u8::from(schedule) << 4)
+            | (u8::from(clock) << 3)
+            | (u8::from(am) << 2)
+            | (u8::from(pm) << 1)
+            | u8::from(colon);
 
         self.send(&[Opcode::SchedulingLEDs as u8, weekday_bits, scheduling_bits])
     }
@@ -113,6 +115,7 @@ pub struct SevenSegmentDisplay {
 
 impl SevenSegmentDisplay {
     /// Construct a new [`SevenSegmentDisplay`] value.
+    #[must_use]
     pub const fn new(
         top: bool,
         top_left: bool,
@@ -136,6 +139,7 @@ impl SevenSegmentDisplay {
     /// Convert a digit into its representation on a seven segment display.
     ///
     /// Returns [`None`] if the number has more than one digit.
+    #[must_use]
     pub const fn from_digit(digit: u8) -> Option<Self> {
         match digit {
             0 => Some(Self::new(true, true, true, false, true, true, false)),
@@ -153,6 +157,7 @@ impl SevenSegmentDisplay {
     }
 
     /// Construct a new empty [`SevenSegmentDisplay`] value.
+    #[must_use]
     pub const fn blank() -> Self {
         Self::new(false, false, false, false, false, false, false)
     }

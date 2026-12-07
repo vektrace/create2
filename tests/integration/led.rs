@@ -45,7 +45,7 @@ fn digit_leds_raw() {
     assert_eq!(
         create.port().to_robot,
         &[Opcode::DigitLEDsRaw as u8, 0, 109, 121, 0]
-    )
+    );
 }
 
 #[test]

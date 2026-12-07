@@ -15,7 +15,7 @@ impl<T: Write + Read> Create<T> {
 
             if elapsed < SENSOR_INTERVAL {
                 return Err(Error::SensorRateLimit {
-                    remaining: SENSOR_INTERVAL - elapsed,
+                    remaining: SENSOR_INTERVAL.saturating_sub(elapsed),
                 });
             }
         }
@@ -52,13 +52,12 @@ impl<T: Write + Read> Create<T> {
     ) -> Result<Vec<Box<dyn std::any::Any>>> {
         self.check_sensor_rate_limit()?;
 
-        if sensors.len() > u8::MAX as usize {
-            return Err(Error::TooManySensorsRequested {
+        let mut request = vec![
+            Opcode::QueryList as u8,
+            u8::try_from(sensors.len()).map_err(|_| Error::TooManySensorsRequested {
                 count: sensors.len(),
-            });
-        }
-
-        let mut request = vec![Opcode::QueryList as u8, sensors.len() as u8];
+            })?,
+        ];
 
         for sensor in sensors {
             request.push(sensor.packet as u8);
@@ -94,13 +93,12 @@ impl<T: Write + Read> Create<T> {
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
     /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     pub fn stream(&mut self, sensors: &[SensorRequest]) -> Result<SensorStream<'_, T>> {
-        if sensors.len() > u8::MAX as usize {
-            return Err(Error::TooManySensorsRequested {
+        let mut request = vec![
+            Opcode::Stream as u8,
+            u8::try_from(sensors.len()).map_err(|_| Error::TooManySensorsRequested {
                 count: sensors.len(),
-            });
-        }
-
-        let mut request = vec![Opcode::Stream as u8, sensors.len() as u8];
+            })?,
+        ];
 
         for sensor in sensors {
             request.push(sensor.packet as u8);
@@ -119,7 +117,7 @@ impl<T: Write + Read> Create<T> {
     /// If pause is true, the stream gets stopped without clearing the list of requested packets. If
     /// pause is false, the stream starts using the list of packets last requested.
     pub fn pause_stream(&mut self, pause: bool) -> Result<()> {
-        self.send(&[Opcode::PauseResumeStream as u8, !pause as u8])
+        self.send(&[Opcode::PauseResumeStream as u8, u8::from(!pause)])
     }
 }
 
@@ -219,6 +217,7 @@ impl SensorRequest {
     /// # use create2::sensor::{SensorRequest, data::BumpsAndWheelDrops};
     /// let request = SensorRequest::of::<BumpsAndWheelDrops>();
     /// ```
+    #[must_use]
     pub fn of<T: SensorResponse + 'static>() -> Self {
         Self {
             packet: T::PACKET,
@@ -228,6 +227,7 @@ impl SensorRequest {
     }
 
     /// The sensor packet this request refers to.
+    #[must_use]
     pub fn packet(&self) -> SensorPacket {
         self.packet
     }
@@ -275,12 +275,12 @@ impl<T: Write + Read> SensorStream<'_, T> {
     pub fn pause(&mut self, pause: bool) -> Result<()> {
         Ok(self
             .port
-            .write_all(&[Opcode::PauseResumeStream as u8, !pause as u8])
-            .and_then(|_| self.port.flush())?)
+            .write_all(&[Opcode::PauseResumeStream as u8, u8::from(!pause)])
+            .and_then(|()| self.port.flush())?)
     }
 }
 
-impl<'a, T: Write + Read> Iterator for SensorStream<'a, T> {
+impl<T: Write + Read> Iterator for SensorStream<'_, T> {
     type Item = Result<Vec<(SensorPacket, Box<dyn std::any::Any>)>>;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -318,12 +318,12 @@ impl<'a, T: Write + Read> Iterator for SensorStream<'a, T> {
             }));
         }
 
-        let expected_bytes = (self.data_bytes + self.sensors.len()) as u8;
-        if buf[1] != expected_bytes {
+        let expected_bytes = self.data_bytes + self.sensors.len();
+        if buf[1] as usize != expected_bytes {
             self.done = true;
             return Some(Err(Error::InvalidStreamLength {
                 expected: expected_bytes,
-                got: buf[1],
+                got: buf[1] as usize,
             }));
         }
 

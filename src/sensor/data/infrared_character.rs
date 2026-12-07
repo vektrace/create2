@@ -147,7 +147,7 @@ impl SensorResponse for InfraredCharacterOmni {
         }
 
         Ok(Self(
-            InfraredCharacter::try_from(data[0]).map_err(|_| Error::InvalidSensorData)?,
+            InfraredCharacter::try_from(data[0]).map_err(|()| Error::InvalidSensorData)?,
         ))
     }
 }
@@ -166,7 +166,7 @@ impl SensorResponse for InfraredCharacterLeft {
         }
 
         Ok(Self(
-            InfraredCharacter::try_from(data[0]).map_err(|_| Error::InvalidSensorData)?,
+            InfraredCharacter::try_from(data[0]).map_err(|()| Error::InvalidSensorData)?,
         ))
     }
 }
@@ -185,7 +185,7 @@ impl SensorResponse for InfraredCharacterRight {
         }
 
         Ok(Self(
-            InfraredCharacter::try_from(data[0]).map_err(|_| Error::InvalidSensorData)?,
+            InfraredCharacter::try_from(data[0]).map_err(|()| Error::InvalidSensorData)?,
         ))
     }
 }

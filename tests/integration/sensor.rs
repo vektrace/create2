@@ -70,14 +70,19 @@ fn get_sensors() {
             bump_right: false
         }
     );
-    assert_eq!(*virtual_wall_data, VirtualWall(true))
+    assert_eq!(*virtual_wall_data, VirtualWall(true));
 }
 
 #[test]
 fn stream() {
-    let checksum = (256 - (19 + 4 + 7 + 10 + 13 + 1)) as u8;
+    let mut frame = vec![19u8, 4, 7, 10, 13, 1];
+    let checksum = frame
+        .iter()
+        .fold(0u8, |s, b| s.wrapping_add(*b))
+        .wrapping_neg();
+    frame.push(checksum);
     let mut create = Create::new(MockPort {
-        from_robot: vec![19, 4, 7, 10, 13, 1, checksum],
+        from_robot: frame,
         ..Default::default()
     });
 

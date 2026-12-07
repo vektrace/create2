@@ -18,7 +18,7 @@ fn song() {
     assert_eq!(
         create.port().to_robot,
         &[Opcode::Song as u8, 0, 2, 48, 1, 0, 10]
-    )
+    );
 }
 
 #[test]
@@ -27,5 +27,5 @@ fn play() {
 
     create.play(SongBank::Song1).unwrap();
 
-    assert_eq!(create.port().to_robot, &[Opcode::Play as u8, 0])
+    assert_eq!(create.port().to_robot, &[Opcode::Play as u8, 0]);
 }

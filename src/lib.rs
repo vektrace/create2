@@ -89,7 +89,7 @@ impl<T: Write + Read> Create<T> {
     }
 
     fn send(&mut self, data: &[u8]) -> Result<()> {
-        Ok(self.port.write_all(data).and_then(|_| self.port.flush())?)
+        Ok(self.port.write_all(data).and_then(|()| self.port.flush())?)
     }
 
     fn read(&mut self, buf: &mut [u8]) -> Result<()> {

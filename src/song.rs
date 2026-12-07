@@ -19,7 +19,11 @@ impl<T: Write + Read> Create<T> {
             return Err(Error::SongTooLong);
         }
 
-        let mut buf = vec![Opcode::Song as u8, bank as u8, notes.len() as u8];
+        let mut buf = vec![
+            Opcode::Song as u8,
+            bank as u8,
+            u8::try_from(notes.len()).map_err(|_| Error::SongTooLong)?,
+        ];
 
         buf.extend(notes.iter().flat_map(|note| [note.number, note.duration.0]));
 
@@ -49,6 +53,7 @@ impl Note {
     /// Creates a new [`Note`] from the MIDI number and the duration it should be played for.
     ///
     /// Returns [`None`] if the note is outside of the valid range of 31-107.
+    #[must_use]
     pub fn new(midi_number: u8, duration: Duration) -> Option<Self> {
         const NAMES: [NoteName; 12] = [
             NoteName::C,
@@ -70,7 +75,7 @@ impl Note {
                 number: midi_number,
                 name: NAMES[midi_number as usize % 12],
                 frequency: {
-                    let frequency = 440.0 * 2.0_f64.powf((midi_number as f64 - 69.0) / 12.0);
+                    let frequency = 440.0 * 2.0_f64.powf((f64::from(midi_number) - 69.0) / 12.0);
                     ((frequency * 100.0).round() / 100.0) as f32
                 },
                 duration,
@@ -81,6 +86,7 @@ impl Note {
     }
 
     /// Creates a new rest [`Note`] (silent).
+    #[must_use]
     pub fn rest(duration: Duration) -> Self {
         Self {
             number: 0,
@@ -91,21 +97,25 @@ impl Note {
     }
 
     /// The midi number of this note.
+    #[must_use]
     pub fn number(&self) -> u8 {
         self.number
     }
 
     /// The name/pitch of this note.
+    #[must_use]
     pub fn name(&self) -> NoteName {
         self.name
     }
 
     /// The frequency of this note.
+    #[must_use]
     pub fn frequency(&self) -> f32 {
         self.frequency
     }
 
     /// Get how long this note should be played for.
+    #[must_use]
     pub fn duration(&self) -> Duration {
         self.duration
     }
@@ -117,18 +127,21 @@ pub struct Duration(u8);
 
 impl Duration {
     /// Construct a new [`Duration`] from ticks.
+    #[must_use]
     pub fn from_ticks(ticks: u8) -> Self {
         Self(ticks)
     }
 
     /// Get the amount of ticks this note lasts.
+    #[must_use]
     pub fn ticks(&self) -> u8 {
         self.0
     }
 
     /// Convert from ticks into a second.
+    #[must_use]
     pub fn as_seconds(&self) -> f64 {
-        self.0 as f64 / 64.0
+        f64::from(self.0) / 64.0
     }
 }
 

@@ -43,5 +43,5 @@ pub enum Error {
     InvalidStreamHeader { expected: u8, got: u8 },
     /// The length of a streamed sensor packet did not match the expected one.
     #[error("invalid stream length (expected {expected}, got {got})")]
-    InvalidStreamLength { expected: u8, got: u8 },
+    InvalidStreamLength { expected: usize, got: usize },
 }

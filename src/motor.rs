@@ -18,9 +18,9 @@ impl<T: Write + Read> Create<T> {
     ) -> Result<()> {
         let motors = ((main_brush_direction as u8) << 4)
             | ((side_brush_direction as u8) << 3)
-            | ((main_brush as u8) << 2)
-            | ((vacuum as u8) << 1)
-            | (side_brush as u8);
+            | (u8::from(main_brush) << 2)
+            | (u8::from(vacuum) << 1)
+            | u8::from(side_brush);
 
         self.send(&[Opcode::Motors as u8, motors])
     }

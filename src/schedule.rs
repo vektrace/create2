@@ -46,6 +46,7 @@ pub struct Schedule {
 
 impl Schedule {
     /// Creates an empty schedule.
+    #[must_use]
     pub const fn new() -> Self {
         Self { slots: [None; 7] }
     }
@@ -65,6 +66,7 @@ impl Schedule {
     }
 
     /// Returns the time scheduled for `day` or [`None`] if nothing has been scheduled there yet.
+    #[must_use]
     pub fn get(&self, day: Day) -> Option<Time> {
         self.slots[day as usize]
     }
@@ -73,6 +75,7 @@ impl Schedule {
     ///
     /// Iteration is in week order starting at [`Day::Sunday`].
     /// Days without a scheduled time are skipped.
+    #[must_use]
     pub fn iter(&self) -> ScheduleIter<'_> {
         ScheduleIter {
             schedule: self,
@@ -117,7 +120,7 @@ pub struct ScheduleIter<'a> {
     index: usize,
 }
 
-impl<'a> Iterator for ScheduleIter<'a> {
+impl Iterator for ScheduleIter<'_> {
     type Item = WeeklyTime;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -127,7 +130,7 @@ impl<'a> Iterator for ScheduleIter<'a> {
 
             if let Some(time) = self.schedule.slots[index] {
                 return Some(WeeklyTime {
-                    day: Day::try_from(index as u8).expect("slots is indexed by day"),
+                    day: Day::try_from(u8::try_from(index).ok()?).ok()?,
                     time,
                 });
             }
@@ -175,6 +178,7 @@ impl Time {
     /// Construct a new [`Time`] value.
     ///
     /// Returns [`None`] if the time is invalid.
+    #[must_use]
     pub const fn new(hour: u8, minute: u8) -> Option<Self> {
         if hour > 23 || minute > 59 {
             None
@@ -184,11 +188,13 @@ impl Time {
     }
 
     /// Returns the hour of this [`Time`] value in a range of 0-23.
+    #[must_use]
     pub const fn hour(&self) -> u8 {
         self.hour
     }
 
     /// Returns the minute of this [`Time`] value in a range of 0-59.
+    #[must_use]
     pub const fn minute(&self) -> u8 {
         self.minute
     }

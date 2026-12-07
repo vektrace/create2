@@ -26,6 +26,6 @@ fn motors_pwm() {
 
     assert_eq!(
         create.port().to_robot,
-        &[Opcode::PWMMotors as u8, 64, -127i8 as u8, 127]
-    )
+        &[Opcode::PWMMotors as u8, 64, 129, 127]
+    );
 }

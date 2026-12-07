@@ -104,9 +104,9 @@ pub enum Radius {
 }
 
 impl Radius {
-    fn bits(&self) -> Result<u16> {
+    fn bits(self) -> Result<u16> {
         match self {
-            Radius::Turn(r) if (-2000..=2000).contains(r) => Ok(*r as u16),
+            Radius::Turn(r) if (-2000..=2000).contains(&r) => Ok(r as u16),
             Radius::Turn(_) => Err(Error::InvalidRadius),
             Radius::Straight => Ok(0x7FFF),
             Radius::SpinClockwise => Ok(0xFFFF),
