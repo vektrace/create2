@@ -69,6 +69,8 @@ impl<T: Write + Read> Create<T> {
 /// Every command documents the modes it is available in and what the mode gets changed to.
 ///
 /// Use [`Create::set_mode`] to change mode.
+///
+/// The current operating mode can also be requested as a sensor packet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OperatingMode {
     /// After a battery change or when power is first turned on, the OI is in Off mode.

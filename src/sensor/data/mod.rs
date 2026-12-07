@@ -119,7 +119,7 @@ use super::{Error, SensorPacket, SensorResponse};
 use crate::{OperatingMode, Result};
 
 sensor_bits!(
-    /// TODO:
+    /// The state of the bumper and wheel drop sensors
     BumpsAndWheelDrops,
     BumpsAndWheelDrops {
         wheel_drop_left: 3,
@@ -130,19 +130,21 @@ sensor_bits!(
 );
 
 sensor_bool!(
-    /// TODO:
+    /// The state of the wall sensor
     Wall,
     Wall
 );
 
 sensor_bool!(
-    /// TODO:
+    /// The state of the virtual wall detector
     VirtualWall,
     VirtualWall
 );
 
 sensor_bits!(
-    /// TODO:
+    /// The state of the four wheel overcurrent sensors
+    ///
+    /// There is no overcurrent sensor for the vacuum
     WheelOvercurrents,
     WheelOvercurrents {
         left_wheel: 4,
@@ -153,14 +155,16 @@ sensor_bits!(
 );
 
 sensor_int!(
-    /// TODO:
+    /// The level of the dirt detect sensor
     DirtDetect,
     DirtDetect,
     u8
 );
 
 sensor_bits!(
-    /// TODO:
+    /// The state of the buttons
+    ///
+    /// Buttons which don't exist on some models will always return false on those models.
     Buttons,
     Buttons {
         clock: 7,
@@ -175,28 +179,36 @@ sensor_bits!(
 );
 
 sensor_int!(
-    /// TODO:
+    /// The distance the robot has travelled in millimeters since it was last requested
+    ///
+    /// This is the same as the sum of distance travelled by both wheels divided by two.
+    ///
+    /// The value is capped at its minimum or maximum if it is not polled frequently enough.
     Distance,
     Distance,
     i16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The angle in degrees the robot has turned since it was last requested
+    ///
+    /// Counter-clockwise angles are positive, clockwise angles are negative.
+    ///
+    /// The value is capped at its minimum or maximum if it is not polled frequently enough.
     Angle,
     Angle,
     i16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the wall signal
     WallSignal,
     WallSignal,
     u16
 );
 
 sensor_bits!(
-    /// TODO:
+    /// The robot's connection to the Home Base and Internal Charger
     ChargingSourcesAvailable,
     ChargingSourcesAvailable {
         home_base: 1,
@@ -224,28 +236,31 @@ impl SensorResponse for OperatingMode {
 }
 
 sensor_int!(
-    /// TODO:
+    /// The number of data stream packets
     NumberOfStreamPackets,
     NumberOfStreamPackets,
     u8
 );
 
 sensor_int!(
-    /// TODO:
+    /// The cumulative number of raw left encoder counts
     LeftEncoderCounts,
     LeftEncoderCounts,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The cumulative number of raw right encoder counts
     RightEncoderCounts,
     RightEncoderCounts,
     u16
 );
 
 sensor_bool!(
-    /// TODO:
+    /// Whether the robot is making forward progress or not
+    ///
+    /// Only true if the robot is driving forward, false when the robot is turning, driving backward
+    /// or not driving at all.
     Stasis,
     Stasis
 );

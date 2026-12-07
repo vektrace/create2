@@ -1,7 +1,7 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
 sensor_bits!(
-    /// TODO:
+    /// The light bumper detections
     LightBumper,
     LightBumper {
         right: 5,
@@ -14,42 +14,42 @@ sensor_bits!(
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump left signal
     LightBumpLeftSignal,
     LightBumpLeftSignal,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump front left signal
     LightBumpFrontLeftSignal,
     LightBumpFrontLeftSignal,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump center left signal
     LightBumpCenterLeftSignal,
     LightBumpCenterLeftSignal,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump center right signal
     LightBumpCenterRightSignal,
     LightBumpCenterRightSignal,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump front right signal
     LightBumpFrontRightSignal,
     LightBumpFrontRightSignal,
     u16
 );
 
 sensor_int!(
-    /// TODO:
+    /// The strength of the light bump right signal
     LightBumpRightSignal,
     LightBumpRightSignal,
     u16

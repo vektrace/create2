@@ -26,7 +26,7 @@ pub struct AutoOnVirtualWall {
 
 /// Infrared Characters sent by iRobot devices
 ///
-/// Note that reserved characters are excluded
+/// Note that reserved characters are excluded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum InfraredCharacter {
@@ -133,6 +133,7 @@ impl TryFrom<u8> for InfraredCharacter {
     }
 }
 
+/// The IR character currently being received by the robot's omnidirectional receiver
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InfraredCharacterOmni(pub InfraredCharacter);
 
@@ -151,6 +152,7 @@ impl SensorResponse for InfraredCharacterOmni {
     }
 }
 
+/// The IR character currently being received by the robot's left receiver
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InfraredCharacterLeft(pub InfraredCharacter);
 
@@ -169,6 +171,7 @@ impl SensorResponse for InfraredCharacterLeft {
     }
 }
 
+/// The IR character currently being received by the robot's right receiver
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InfraredCharacterRight(pub InfraredCharacter);
 
