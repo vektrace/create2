@@ -20,7 +20,6 @@ impl<T: Write + Read> Create<T> {
 
 /// OI baud rates
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[expect(missing_docs, reason = "variant names are baud rate names")]
 #[repr(u8)]
 pub enum BaudRate {
     B300 = 0,
