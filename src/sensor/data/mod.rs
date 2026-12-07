@@ -110,6 +110,7 @@ macro_rules! sensor_enum {
 pub mod battery;
 pub mod cliff;
 pub mod infrared_character;
+pub mod requested;
 pub mod song;
 
 use super::{Error, SensorPacket, SensorResponse};
