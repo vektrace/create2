@@ -1,4 +1,17 @@
+use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::io::{Error as IoError, ErrorKind, Read, Result, Write};
+use std::rc::Rc;
+
+/// Adds bytes while the port is owned or borrowed
+#[derive(Debug, Clone)]
+pub struct Feeder(Rc<RefCell<VecDeque<u8>>>);
+
+impl Feeder {
+    pub fn send(&self, bytes: &[u8]) {
+        self.0.borrow_mut().extend(bytes);
+    }
+}
 
 #[derive(Debug, Default)]
 pub struct MockPort {
@@ -8,6 +21,13 @@ pub struct MockPort {
     pub from_robot: Vec<u8>,
     /// Port always fails with the set error
     pub fail: Option<ErrorKind>,
+    shared: Rc<RefCell<VecDeque<u8>>>,
+}
+
+impl MockPort {
+    pub fn feeder(&self) -> Feeder {
+        Feeder(self.shared.clone())
+    }
 }
 
 impl Write for MockPort {
@@ -35,13 +55,23 @@ impl Read for MockPort {
             return Err(err.into());
         }
 
-        if self.from_robot.is_empty() {
+        let n = buf.len().min(self.from_robot.len());
+        if n > 0 {
+            buf[..n].copy_from_slice(&self.from_robot[..n]);
+            self.from_robot.drain(..n);
+            return Ok(n);
+        }
+
+        let mut q = self.shared.borrow_mut();
+        let n = buf.len().min(q.len());
+        for slot in &mut buf[..n] {
+            *slot = q.pop_front().expect("checked against len");
+        }
+
+        if n == 0 {
             return Err(IoError::new(ErrorKind::WouldBlock, "no data available"));
         }
 
-        let n = buf.len().min(self.from_robot.len());
-        buf[..n].copy_from_slice(&self.from_robot[..n]);
-        self.from_robot.drain(..n);
         Ok(n)
     }
 }

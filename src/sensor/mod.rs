@@ -22,22 +22,72 @@ impl<T: Write + Read> Create<T> {
 
         Ok(())
     }
+
+    fn drain(&mut self) {
+        drain_port(self.port_mut());
+    }
+
+    fn poll<R>(
+        &mut self,
+        request: &[u8],
+        data_bytes: usize,
+        decode: impl Fn(&[u8]) -> Result<R>,
+    ) -> Result<R> {
+        self.check_sensor_rate_limit()?;
+        match self.attempt(request, data_bytes, &decode) {
+            Ok(value) => Ok(value),
+            Err(e) => {
+                if self.recover() {
+                    self.attempt(request, data_bytes, &decode)
+                } else {
+                    Err(e)
+                }
+            }
+        }
+    }
+
+    fn attempt<R>(
+        &mut self,
+        request: &[u8],
+        data_bytes: usize,
+        decode: impl Fn(&[u8]) -> Result<R>,
+    ) -> Result<R> {
+        self.send(request)?;
+        self.last_sensor_request = Some(time::Instant::now());
+
+        let mut response = vec![0; data_bytes];
+        self.read(&mut response)?;
+
+        decode(&response)
+    }
+
+    fn recover(&mut self) -> bool {
+        if self.send(&[Opcode::PauseResumeStream as u8, 0]).is_err() {
+            return false;
+        }
+
+        if let Some(last) = self.last_sensor_request {
+            let elapsed = last.elapsed();
+            if elapsed < SENSOR_INTERVAL {
+                std::thread::sleep(SENSOR_INTERVAL - elapsed);
+            }
+        }
+
+        self.drain();
+        true
+    }
+
     /// Requests the OI to send a packet of sensor data.
     ///
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
     /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     ///
     pub fn get_sensor<U: SensorResponse>(&mut self) -> Result<U> {
-        self.check_sensor_rate_limit()?;
-
-        self.send(&[Opcode::Sensors as u8, U::PACKET as u8])?;
-
-        self.last_sensor_request = Some(time::Instant::now());
-
-        let mut response = vec![0; U::DATA_BYTES];
-        self.read(response.as_mut_slice())?;
-
-        U::decode(&response)
+        self.poll(
+            &[Opcode::Sensors as u8, U::PACKET as u8],
+            U::DATA_BYTES,
+            U::decode,
+        )
     }
 
     /// Requests the OI to send a list of sensor data.
@@ -50,8 +100,6 @@ impl<T: Write + Read> Create<T> {
         &mut self,
         sensors: &[SensorRequest],
     ) -> Result<Vec<Box<dyn std::any::Any>>> {
-        self.check_sensor_rate_limit()?;
-
         let mut request = vec![
             Opcode::QueryList as u8,
             u8::try_from(sensors.len()).map_err(|_| Error::TooManySensorsRequested {
@@ -63,27 +111,22 @@ impl<T: Write + Read> Create<T> {
             request.push(sensor.packet as u8);
         }
 
-        self.send(&request)?;
-
-        self.last_sensor_request = Some(time::Instant::now());
-
         let total_bytes: usize = sensors.iter().map(|s| s.data_bytes).sum();
 
-        let mut response = vec![0; total_bytes];
-        self.read(&mut response)?;
+        self.poll(&request, total_bytes, move |data| {
+            let mut results = Vec::with_capacity(sensors.len());
+            let mut offset = 0;
 
-        let mut results = Vec::with_capacity(sensors.len());
-        let mut offset = 0;
+            for sensor in sensors {
+                let end = offset + sensor.data_bytes;
 
-        for sensor in sensors {
-            let end = offset + sensor.data_bytes;
+                results.push((sensor.decode)(&data[offset..end])?);
 
-            results.push((sensor.decode)(&response[offset..end])?);
+                offset = end;
+            }
 
-            offset = end;
-        }
-
-        Ok(results)
+            Ok(results)
+        })
     }
 
     /// Starts a stream of data packets.
@@ -93,6 +136,11 @@ impl<T: Write + Read> Create<T> {
     /// Available in modes: [`Passive`](crate::OperatingMode::Passive),
     /// [`Safe`](crate::OperatingMode::Safe), [`Full`](crate::OperatingMode::Full)
     pub fn stream(&mut self, sensors: &[SensorRequest]) -> Result<SensorStream<'_, T>> {
+        // stop any stream still running then drain the frames
+        self.pause_stream(true)?;
+
+        self.drain();
+
         let mut request = vec![
             Opcode::Stream as u8,
             u8::try_from(sensors.len()).map_err(|_| Error::TooManySensorsRequested {
@@ -118,6 +166,16 @@ impl<T: Write + Read> Create<T> {
     /// pause is false, the stream starts using the list of packets last requested.
     pub fn pause_stream(&mut self, pause: bool) -> Result<()> {
         self.send(&[Opcode::PauseResumeStream as u8, u8::from(!pause)])
+    }
+}
+
+fn drain_port<T: Read>(port: &mut T) {
+    let mut buf = [0u8; 256];
+    loop {
+        match port.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => continue,
+        }
     }
 }
 
@@ -249,6 +307,20 @@ pub struct SensorStream<'a, T: Write + Read> {
     sensors: Vec<SensorRequest>,
     data_bytes: usize,
     done: bool,
+    frame: Vec<u8>,
+}
+
+impl<T: Write + Read> Drop for SensorStream<'_, T> {
+    fn drop(&mut self) {
+        if self
+            .port
+            .write_all(&[Opcode::PauseResumeStream as u8, 0])
+            .and_then(|()| self.port.flush())
+            .is_ok()
+        {
+            drain_port(self.port);
+        }
+    }
 }
 
 impl<'a, T: Write + Read> SensorStream<'a, T> {
@@ -260,6 +332,7 @@ impl<'a, T: Write + Read> SensorStream<'a, T> {
             sensors,
             data_bytes,
             done: false,
+            frame: Vec::new(),
         }
     }
 }
@@ -288,65 +361,97 @@ impl<T: Write + Read> Iterator for SensorStream<'_, T> {
             return None;
         }
 
-        let mut buf = vec![0u8; self.data_bytes + self.sensors.len() + 3];
+        // align with header
+        loop {
+            let mut b = [0u8; 1];
+            if let Err(e) = self.port.read_exact(&mut b) {
+                if e.kind() == std::io::ErrorKind::UnexpectedEof {
+                    self.done = true;
+                }
+                return Some(Err(Error::Io(e)));
+            }
 
-        if let Err(e) = self.port.read_exact(&mut buf) {
+            match b[0] {
+                19 => break,
+                _ => continue,
+            }
+        }
+
+        // get length byte
+        let n = {
+            let mut b = [0u8; 1];
+            if let Err(e) = self.port.read_exact(&mut b) {
+                if e.kind() == std::io::ErrorKind::UnexpectedEof {
+                    self.done = true;
+                }
+                return Some(Err(Error::Io(e)));
+            }
+
+            b[0]
+        };
+
+        // read data into frame
+        self.frame.clear();
+        self.frame.resize(n as usize + 1, 0);
+        if let Err(e) = self.port.read_exact(&mut self.frame) {
             if e.kind() == std::io::ErrorKind::UnexpectedEof {
                 self.done = true;
-                return None;
             }
             return Some(Err(Error::Io(e)));
         }
+        // split checksum and data
+        let (&checksum, data) = self.frame.split_last().expect("frame is never empty");
 
-        let (&checksum, data) = buf.split_last().expect("buf is never empty");
-
-        let sum = data.iter().fold(0u8, |acc, b| acc.wrapping_add(*b));
-
-        if checksum.wrapping_add(sum) != 0 {
-            self.done = true;
+        // validate checksum
+        let sum = [19u8, n]
+            .into_iter()
+            .chain(data.iter().copied())
+            .fold(0u8, |a, b| a.wrapping_add(b));
+        if sum.wrapping_add(checksum) != 0 {
             return Some(Err(Error::StreamChecksumMismatch {
                 expected: sum,
                 got: checksum,
             }));
         }
 
-        if buf[0] != 19 {
-            self.done = true;
-            return Some(Err(Error::InvalidStreamHeader {
-                expected: 19,
-                got: buf[0],
-            }));
-        }
-
-        let expected_bytes = self.data_bytes + self.sensors.len();
-        if buf[1] as usize != expected_bytes {
+        // check length
+        let expected = self.data_bytes + self.sensors.len();
+        if n as usize != expected {
             self.done = true;
             return Some(Err(Error::InvalidStreamLength {
-                expected: expected_bytes,
-                got: buf[1] as usize,
+                expected,
+                got: n as usize,
             }));
         }
 
         let mut results = Vec::with_capacity(self.sensors.len());
-        // skip header and n-bytes
-        let mut offset = 2;
+        let mut offset = 0;
 
         for sensor in &self.sensors {
-            let sensor_packet = &data[offset];
+            let id: SensorPacket = match data[offset].try_into() {
+                Ok(id) => id,
+                Err(()) => {
+                    self.done = true;
+                    return Some(Err(Error::InvalidStreamPacket(data[offset])));
+                }
+            };
             offset += 1;
+            if id != sensor.packet {
+                self.done = true;
+                return Some(Err(Error::UnexpectedStreamPacket {
+                    expected: sensor.packet,
+                    got: id,
+                }));
+            }
+
             let end = offset + sensor.data_bytes;
-            results.push((
-                (*sensor_packet)
-                    .try_into()
-                    .expect("sensor packets coming from the create should be valid"),
-                match (sensor.decode)(&data[offset..end]) {
-                    Ok(v) => v,
-                    Err(e) => {
-                        self.done = true;
-                        return Some(Err(e));
-                    }
-                },
-            ));
+            match (sensor.decode)(&data[offset..end]) {
+                Ok(v) => results.push((id, v)),
+                Err(e) => {
+                    self.done = true;
+                    return Some(Err(e));
+                }
+            }
             offset = end;
         }
 

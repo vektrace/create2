@@ -1,3 +1,4 @@
+use crate::sensor::SensorPacket;
 use std::{io, time::Duration};
 use thiserror::Error;
 
@@ -38,9 +39,15 @@ pub enum Error {
     /// The checksum of a streamed sensor packet did not match the data.
     #[error("stream checksum mismatch (expected {expected}, got {got})")]
     StreamChecksumMismatch { expected: u8, got: u8 },
-    /// The header of a streamed sensor packet was invalid.
-    #[error("invalid stream header (expected {expected}, got {got})")]
-    InvalidStreamHeader { expected: u8, got: u8 },
+    /// A streamed sensor packet was invalid.
+    #[error("invalid stream packet")]
+    InvalidStreamPacket(u8),
+    /// A different packet was expected.
+    #[error("unexpected stream packet")]
+    UnexpectedStreamPacket {
+        expected: SensorPacket,
+        got: SensorPacket,
+    },
     /// The length of a streamed sensor packet did not match the expected one.
     #[error("invalid stream length (expected {expected}, got {got})")]
     InvalidStreamLength { expected: usize, got: usize },

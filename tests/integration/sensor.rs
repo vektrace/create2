@@ -36,10 +36,9 @@ use create2::{
 
 #[test]
 fn sensor_timeout() {
-    let mut create = Create::new(MockPort {
-        from_robot: vec![10],
-        ..Default::default()
-    });
+    let mut port = MockPort::default();
+    port.from_robot = vec![10];
+    let mut create = Create::new(port);
 
     assert!(create.get_sensor::<BumpsAndWheelDrops>().is_ok());
     assert!(create.get_sensor::<BumpsAndWheelDrops>().is_err());
@@ -47,22 +46,21 @@ fn sensor_timeout() {
 
 #[test]
 fn get_sensor() {
-    let mut create = Create::new(MockPort {
-        from_robot: vec![
-            10, 0, 1, 0, 0, 0, 1, 0, 173, 0, 137, 1, // 7 - 18
-            253, 228, 0, 128, // 19 - 20
-            0, 53, 52, 248, 198, 31, 9, 106, 15, 160, // 21 - 26
-            1, 116, 11, 84, 1, 224, 1, 249, 2, 98, // 27 - 31
-            0, 0, 0, 0, // 32 - 34
-            3, 2, 1, 10, // 35 - 38
-            0, 250, 19, 136, 1, 9, 0, 235, // 39 - 42
-            7, 50, 6, 230, 3, // 43 - 45
-            4, 176, 2, 128, 0, 0, 0, 0, 0, 0, 0, 0, // 46 - 51
-            143, 244, // 52 - 53
-            1, 154, 1, 129, 4, 196, 0, 175, 1, // 54 - 58
-        ],
-        ..Default::default()
-    });
+    let mut port = MockPort::default();
+    port.from_robot = vec![
+        10, 0, 1, 0, 0, 0, 1, 0, 173, 0, 137, 1, // 7 - 18
+        253, 228, 0, 128, // 19 - 20
+        0, 53, 52, 248, 198, 31, 9, 106, 15, 160, // 21 - 26
+        1, 116, 11, 84, 1, 224, 1, 249, 2, 98, // 27 - 31
+        0, 0, 0, 0, // 32 - 34
+        3, 2, 1, 10, // 35 - 38
+        0, 250, 19, 136, 1, 9, 0, 235, // 39 - 42
+        7, 50, 6, 230, 3, // 43 - 45
+        4, 176, 2, 128, 0, 0, 0, 0, 0, 0, 0, 0, // 46 - 51
+        143, 244, // 52 - 53
+        1, 154, 1, 129, 4, 196, 0, 175, 1, // 54 - 58
+    ];
+    let mut create = Create::new(port);
 
     let sensor_data: AllSensors = create.get_sensor().unwrap();
 
@@ -207,10 +205,9 @@ fn get_sensor() {
 
 #[test]
 fn get_sensors() {
-    let mut create = Create::new(MockPort {
-        from_robot: vec![10, 1],
-        ..Default::default()
-    });
+    let mut port = MockPort::default();
+    port.from_robot = vec![10, 1];
+    let mut create = Create::new(port);
 
     let data = create
         .get_sensors(&[
@@ -243,10 +240,8 @@ fn stream() {
         .fold(0u8, |s, b| s.wrapping_add(*b))
         .wrapping_neg();
     frame.push(checksum);
-    let mut create = Create::new(MockPort {
-        from_robot: frame,
-        ..Default::default()
-    });
+    let mut create = Create::new(MockPort::default());
+    let feeder = create.port().feeder();
 
     let mut stream = create
         .stream(&[
@@ -254,6 +249,8 @@ fn stream() {
             SensorRequest::of::<VirtualWall>(),
         ])
         .unwrap();
+
+    feeder.send(&frame);
 
     let data = stream.next().unwrap().unwrap();
 
@@ -278,7 +275,21 @@ fn stream() {
         false
     });
 
-    assert_eq!(create.port().to_robot, &[Opcode::Stream as u8, 2, 7, 13]);
+    drop(stream);
+
+    assert_eq!(
+        create.port().to_robot,
+        &[
+            Opcode::PauseResumeStream as u8,
+            0,
+            Opcode::Stream as u8,
+            2,
+            7,
+            13,
+            Opcode::PauseResumeStream as u8,
+            0
+        ]
+    );
     assert_eq!(
         *bumper_data,
         BumpsAndWheelDrops {
@@ -301,4 +312,112 @@ fn pause_stream() {
         create.port().to_robot,
         &[Opcode::PauseResumeStream as u8, 0]
     );
+}
+
+#[test]
+fn get_sensor_recovers() {
+    let mut port = MockPort::default();
+    port.from_robot = vec![9, 2];
+    let mut create = Create::new(port);
+
+    assert!(create.get_sensor::<OperatingMode>().is_err());
+    assert_eq!(
+        create.port().to_robot,
+        &[
+            Opcode::Sensors as u8,
+            SensorPacket::OIMode as u8,
+            Opcode::PauseResumeStream as u8,
+            0,
+            Opcode::Sensors as u8,
+            SensorPacket::OIMode as u8,
+        ]
+    );
+
+    // port is clean, next call works normally
+    create.port_mut().from_robot.push(2);
+    // rate limit
+    std::thread::sleep(std::time::Duration::from_millis(16));
+    assert_eq!(
+        create.get_sensor::<OperatingMode>().unwrap(),
+        OperatingMode::Safe
+    );
+}
+
+#[test]
+fn stream_resyncs() {
+    let frame = |bumps: u8| {
+        let mut f = vec![19u8, 4, 7, bumps, 13, 0];
+        let checksum = f.iter().fold(0u8, |s, b| s.wrapping_add(*b)).wrapping_neg();
+        f.push(checksum);
+        f
+    };
+
+    let mut corrupt = frame(10);
+    *corrupt.last_mut().unwrap() ^= 0xFF;
+
+    let mut create = Create::new(MockPort::default());
+    let feeder = create.port().feeder();
+
+    {
+        let mut stream = create
+            .stream(&[
+                SensorRequest::of::<BumpsAndWheelDrops>(),
+                SensorRequest::of::<VirtualWall>(),
+            ])
+            .unwrap();
+
+        // no header, skipped
+        feeder.send(&[0, 7, 10]);
+        feeder.send(&corrupt);
+        feeder.send(&frame(10));
+
+        assert!(matches!(
+            stream.next(),
+            Some(Err(Error::StreamChecksumMismatch { .. }))
+        ));
+
+        let data = stream.next().unwrap().unwrap();
+        let bumps = data[0].1.downcast_ref::<BumpsAndWheelDrops>().unwrap();
+        assert!(bumps.wheel_drop_left && bumps.bump_left);
+
+        // idle
+        assert!(matches!(stream.next(), Some(Err(Error::Io(_)))));
+
+        // heals with later frame
+        feeder.send(&frame(4));
+        let data = stream.next().unwrap().unwrap();
+        let bumps = data[0].1.downcast_ref::<BumpsAndWheelDrops>().unwrap();
+        assert!(bumps.wheel_drop_right && !bumps.bump_left);
+    }
+}
+
+#[test]
+fn stream_stops_on_unexpected_packet() {
+    // valid frame with packet id which was never requested
+    let mut frame = vec![19u8, 4, 15, 0, 13, 1];
+    let checksum = frame
+        .iter()
+        .fold(0u8, |s, b| s.wrapping_add(*b))
+        .wrapping_neg();
+    frame.push(checksum);
+
+    let mut create = Create::new(MockPort::default());
+    let feeder = create.port().feeder();
+
+    {
+        let mut stream = create
+            .stream(&[
+                SensorRequest::of::<BumpsAndWheelDrops>(),
+                SensorRequest::of::<VirtualWall>(),
+            ])
+            .unwrap();
+
+        feeder.send(&frame);
+
+        assert!(matches!(
+            stream.next(),
+            Some(Err(Error::UnexpectedStreamPacket { .. }))
+        ));
+        assert!(stream.next().is_none());
+    }
 }
