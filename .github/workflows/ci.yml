@@ -17,14 +17,24 @@ defaults:
 
 jobs:
   linux:
-    name: Checks
+    name: Checks (${{ matrix.rust }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        rust:
+          - "1.88.0" # MSRV
+          - stable
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
 
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2.9.2
