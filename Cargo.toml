@@ -8,7 +8,7 @@ description = "Rust library for controlling iRobot Create 2 robots"
 license = "MIT"
 repository = "https://github.com/vektrace/create2-rs"
 keywords = ["create2", "irobot", "robotics"]
-categories = ["hardware-support", "robotics"]
+categories = ["hardware-support", "science::robotics"]
 exclude = ["/.github"]
 
 [lib]
