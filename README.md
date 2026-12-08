@@ -28,7 +28,7 @@ fn main() -> anyhow::Result<()> {
 }
 ```
 
-There are more examples in the [examples](https://github.com/vektrace/create2/tree/main/examples) directory.
+There are more examples in the [examples](https://github.com/vektrace/create2-rs/tree/main/examples) directory.
 
 ## Hardware compatibility
 

@@ -1,15 +1,18 @@
 [package]
-name = "create2"
+name = "create2-rs"
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.88"
 authors = ["Paul Juranitsch-Klauser <contact@vektrace.com>"]
 description = "Rust library for controlling iRobot Create 2 robots"
 license = "MIT"
-repository = "https://github.com/vektrace/create2"
+repository = "https://github.com/vektrace/create2-rs"
 keywords = ["create2", "irobot", "robotics"]
 categories = ["hardware-support", "robotics"]
 exclude = ["/.github"]
+
+[lib]
+name = "create2"
 
 [dependencies]
 thiserror = "2.0.21"
