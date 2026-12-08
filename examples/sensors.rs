@@ -11,7 +11,7 @@ mod common;
 
 use anyhow::Result;
 use common::open_port;
-use create2::sensor::{SensorPacket, SensorRequest, data::group::BasicSensors};
+use create2::sensor::data::group::BasicSensors;
 use std::time::Duration;
 
 fn main() -> Result<()> {
