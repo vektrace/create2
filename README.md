@@ -6,7 +6,7 @@ A Rust library for controlling iRobot Create 2 robots.
 
 You need a serial connection to the Create robot.
 
-```rust,ignore
+```rust,no_run
 use create2::{Create, OperatingMode};
 
 fn main() -> anyhow::Result<()> {
@@ -29,3 +29,11 @@ fn main() -> anyhow::Result<()> {
 ```
 
 There are more examples in the [examples](https://github.com/vektrace/create2/tree/main/examples) directory.
+
+## Hardware compatibility
+
+This crate has been tested with a real iRobot Create 2, driven over a
+USB-to-Serial adapter (FTDI FT231X USB UART, USB ID `0403:6015`) at
+115200 baud (the Create 2's default) on Arch Linux.
+
+Any other cable should work too, they just haven't been tested yet.
