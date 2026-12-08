@@ -13,3 +13,9 @@ exclude = ["/.github"]
 
 [dependencies]
 thiserror = "2.0.21"
+
+[dev-dependencies]
+ctrlc = "3.5.4"
+serialport = "4.10.1"
+anyhow = "1.0.105"
+dialoguer = "0.12.1"

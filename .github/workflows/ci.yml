@@ -37,3 +37,6 @@ jobs:
 
       - name: Run Tests
         run: cargo test --all-features --workspace
+
+      - name: Check Examples
+        run: cargo check --examples
