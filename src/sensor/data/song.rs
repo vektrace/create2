@@ -1,13 +1,13 @@
 use super::{Error, Result, SensorPacket, SensorResponse};
 
-sensor_int!(
+sensor!(
     /// The currently selected song
     SongNumber,
     SongNumber,
     u8
 );
 
-sensor_bool!(
+sensor!(
     /// Whether a song is currently playing
     SongPlaying,
     SongPlaying

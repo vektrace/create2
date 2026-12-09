@@ -3,7 +3,7 @@
 macro_rules! u8_enum {
     (
         $(#[$attr:meta])*
-        $name:ident { $($(#[$variant_attr:meta])* $variant:ident: $discriminant:literal),+ $(,)? }
+        $name:ident { $($(#[$variant_attr:meta])* $variant:ident = $discriminant:literal),+ $(,)? }
     ) => {
         $(#[$attr])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

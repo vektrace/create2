@@ -18,14 +18,14 @@ impl<T: Write + Read> Create<T> {
 u8_enum!(
     /// A button on the robot
     Button {
-        Clean: 0,
-        Spot: 1,
-        Dock: 2,
-        Minute: 3,
-        Hour: 4,
-        Day: 5,
-        Schedule: 6,
-        Clock: 7,
+        Clean = 0,
+        Spot = 1,
+        Dock = 2,
+        Minute = 3,
+        Hour = 4,
+        Day = 5,
+        Schedule = 6,
+        Clock = 7,
     }
 );
 

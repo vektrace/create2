@@ -1,4 +1,4 @@
-macro_rules! sensor_bool {
+macro_rules! sensor {
     (
         $(#[$attr:meta])*
         $packet:ident, $name:ident
@@ -20,9 +20,7 @@ macro_rules! sensor_bool {
             }
         }
     };
-}
 
-macro_rules! sensor_int {
     (
         $(#[$attr:meta])*
         $packet:ident, $name:ident, $ty:ty
@@ -40,9 +38,7 @@ macro_rules! sensor_int {
             }
         }
     };
-}
 
-macro_rules! sensor_bits {
     (
         $(#[$attr:meta])*
         $packet:ident, $name:ident { $($(#[$field_attr:meta])* $field:ident: $bit_index:literal),+ $(,)? }
@@ -69,25 +65,23 @@ macro_rules! sensor_bits {
 
                 Ok($name {
                     $(
-                        $field: (byte & (1 << $bit_index)) != 0
-                    ),*
+                        $field: (byte & (1 << $bit_index)) != 0,
+                    )*
                 })
             }
         }
     };
-}
 
-macro_rules! sensor_enum {
     (
         $(#[$attr:meta])*
-        $packet:ident, $name:ident { $($(#[$variant_attr:meta])* $variant:ident: $discriminant:literal),+ $(,)? }
+        $packet:ident, $name:ident { $($(#[$variant_attr:meta])* $variant:ident = $discriminant:literal),+ $(,)? }
     ) => {
         u8_enum!(
             $(#[$attr])*
             $name {
                 $(
                     $(#[$variant_attr])*
-                    $variant: $discriminant,
+                    $variant = $discriminant,
                 )*
             }
         );
@@ -119,7 +113,7 @@ pub mod song;
 use super::{Error, SensorPacket, SensorResponse};
 use crate::{OperatingMode, Result};
 
-sensor_bits!(
+sensor!(
     /// The state of the bumper and wheel drop sensors
     BumpsAndWheelDrops,
     BumpsAndWheelDrops {
@@ -130,19 +124,19 @@ sensor_bits!(
     }
 );
 
-sensor_bool!(
+sensor!(
     /// The state of the wall sensor
     Wall,
     Wall
 );
 
-sensor_bool!(
+sensor!(
     /// The state of the virtual wall detector
     VirtualWall,
     VirtualWall
 );
 
-sensor_bits!(
+sensor!(
     /// The state of the four wheel overcurrent sensors
     ///
     /// There is no overcurrent sensor for the vacuum
@@ -155,14 +149,14 @@ sensor_bits!(
     }
 );
 
-sensor_int!(
+sensor!(
     /// The level of the dirt detect sensor
     DirtDetect,
     DirtDetect,
     u8
 );
 
-sensor_bits!(
+sensor!(
     /// The state of the buttons
     ///
     /// Buttons which don't exist on some models will always return false on those models.
@@ -179,7 +173,7 @@ sensor_bits!(
     }
 );
 
-sensor_int!(
+sensor!(
     /// The distance the robot has travelled in millimeters since it was last requested
     ///
     /// This is the same as the sum of distance travelled by both wheels divided by two.
@@ -190,7 +184,7 @@ sensor_int!(
     i16
 );
 
-sensor_int!(
+sensor!(
     /// The angle in degrees the robot has turned since it was last requested
     ///
     /// Counter-clockwise angles are positive, clockwise angles are negative.
@@ -201,14 +195,14 @@ sensor_int!(
     i16
 );
 
-sensor_int!(
+sensor!(
     /// The strength of the wall signal
     WallSignal,
     WallSignal,
     u16
 );
 
-sensor_bits!(
+sensor!(
     /// The robot's connection to the Home Base and Internal Charger
     ChargingSourcesAvailable,
     ChargingSourcesAvailable {
@@ -236,28 +230,28 @@ impl SensorResponse for OperatingMode {
     }
 }
 
-sensor_int!(
+sensor!(
     /// The number of data stream packets
     NumberOfStreamPackets,
     NumberOfStreamPackets,
     u8
 );
 
-sensor_int!(
+sensor!(
     /// The cumulative number of raw left encoder counts
     LeftEncoderCounts,
     LeftEncoderCounts,
     u16
 );
 
-sensor_int!(
+sensor!(
     /// The cumulative number of raw right encoder counts
     RightEncoderCounts,
     RightEncoderCounts,
     u16
 );
 
-sensor_bool!(
+sensor!(
     /// Whether the robot is making forward progress or not
     ///
     /// Only true if the robot is driving forward, false when the robot is turning, driving backward

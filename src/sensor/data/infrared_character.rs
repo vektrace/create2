@@ -3,10 +3,10 @@ use super::{Error, Result, SensorPacket, SensorResponse};
 u8_enum!(
     /// Roomba 600 Auto-on Virtual Wall Beam set
     BeamSet {
-        Fence: 0b00,
-        ForceField: 0b01,
-        GreenBuoy: 0b10,
-        RedBuoy: 0b11,
+        Fence = 0b00,
+        ForceField = 0b01,
+        GreenBuoy = 0b10,
+        RedBuoy = 0b11,
     }
 );
 
